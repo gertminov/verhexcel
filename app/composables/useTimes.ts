@@ -34,8 +34,8 @@ export function useTimes(selectedDate: Ref<Date>, viewMonth: Ref<DateValue>) {
         return timesByDate
     });
 
-    const selectedTimes = useState<(SimpleTimeEntry | TimeEntry)[]>(() =>
-        [...getTimesForDate(selectedDate.value, serverTimes.value), emptyTimeEntry(selectedDate.value)]
+    const selectedTimes = useState<(SimpleTimeEntry)[]>(() =>
+        [...getTimesForDate(selectedDate.value, serverTimes.value, true), emptyTimeEntry(selectedDate.value)]
     );
 
     const workingTime = computed(() =>
@@ -57,20 +57,19 @@ export function useTimes(selectedDate: Ref<Date>, viewMonth: Ref<DateValue>) {
         selectedTimes.value.push({...emptyTimeEntry(selectedDate.value)});
     }
 
-    function getTimesForDate(date: Date, timesRecord: Record<string, TimeEntry[]>) {
-        return timesRecord[toISODate(date)] ?? [];
-    }
 
     const toast = useToast();
 
-    watch(selectedDate, async (newDate, oldDate) => {
-        const oldTimes = deepClone(selectedTimes.value);
-        // selectedTimes.value = getTimesForDate(newDate, serverTimes.value);
-        try {
-            if (timesEqual(oldTimes, getTimesForDate(oldDate, serverTimes.value))) return
-            // if (savedTimes.pending.value) return
-            // await saveDay(oldDate, oldTimes);
+    watch(selectedDate, saveDay);
 
+    async function saveDay(newDate: Date, oldDate: Date){
+
+        const oldTimes = deepClone(selectedTimes.value);
+        selectedTimes.value = [...getTimesForDate(newDate, serverTimes.value, true), emptyTimeEntry(newDate)]
+
+        if (timesEqual(oldTimes, getTimesForDate(oldDate, serverTimes.value))) return
+
+        try {
             await $fetch("/api/times", {
                 method: "PUT",
                 body: {
@@ -78,53 +77,28 @@ export function useTimes(selectedDate: Ref<Date>, viewMonth: Ref<DateValue>) {
                     entries: cleanTimes(oldTimes),
                 },
                 onRequest () {
-                    selectedTimes.value = getTimesForDate(newDate, serverTimes.value);
-                    if(savedTimes.data.value){
-                        oldTimes.forEach((t, i) => {
-                            if ("id" in t){
-                               const savedIdx = savedTimes.data.value?.findIndex(st => st.id === t.id);
-                               savedTimes.data.value[savedIdx] = t
-                            }
-                        })
-                    }
-                }
+                    const date = toISODate(oldDate);
+                    savedTimes.data.value = [
+                        ...(savedTimes.data.value ?? []).filter((t) => t.date !== date),
+                        ...cleanTimes(oldTimes).map((t) => ({...t, date}) as TimeEntry),
+                    ];
+                },
             });
-            await savedTimes.refresh();
         } catch (e: any) {
             toast.show({
                 headline: `Saving ${toISODate(oldDate)} failed`,
                 description: e.data?.message ?? e.message,
                 color: "danger",
             });
+        } finally {
+            await savedTimes.refresh();
         }
-    });
+    }
 
     inspect(savedTimes.data)
 
-    function timesEqual(local: SimpleTimeEntry[], server: SimpleTimeEntry[]) {
-        const cleanLocal = cleanTimes(local);
-        for (let i = 0; i < cleanLocal.length; i++) {
-            if (cleanLocal[i]?.start !== server[i]?.start || cleanLocal[i]?.end !== server[i]?.end) {
-                return false;
-            }
-        }
-        return true;
-    }
 
-    function cleanTimes(dirtyTimes: SimpleTimeEntry[]) {
-        return dirtyTimes.filter((t) => t.start && t.end);
-    }
 
-    async function saveDay(date: Date, timeEntries: SimpleTimeEntry[]) {
-        await $fetch("/api/times", {
-            method: "PUT",
-            body: {
-                date: toISODate(date),
-                entries: cleanTimes(timeEntries),
-            },
-        });
-        await savedTimes.refresh();
-    }
 
     return {
         times: selectedTimes,
@@ -143,4 +117,19 @@ const emptyTimeEntry = (date: Date) => ({
 
 function deepClone<T>(input: T): T {
     return JSON.parse(JSON.stringify(input));
+}
+
+function getTimesForDate(date: Date, timesRecord: Record<string, TimeEntry[]>, deep: boolean = false) {
+    return deepClone(timesRecord[toISODate(date)] ?? [])
+}
+
+function cleanTimes(dirtyTimes: SimpleTimeEntry[]) {
+    return dirtyTimes.filter((t) => t.start && t.end);
+}
+
+
+function timesEqual(local: SimpleTimeEntry[], server: SimpleTimeEntry[]) {
+    const cleanLocal = cleanTimes(local);
+    return cleanLocal.length === server.length
+        && cleanLocal.every((t, i) => t.start === server[i]!.start && t.end === server[i]!.end);
 }
