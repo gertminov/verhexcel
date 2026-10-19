@@ -1,9 +1,11 @@
 import type { SimpleTimeEntry } from "~~/utils/time.ts";
 
-export function toISODate(date: Date) {
+export function toISODate(date: Date): IsoDate {
   const pad = (n: number) => String(n).padStart(2, "0");
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
+
+export type IsoDate = `${number}-${string}-${string}`;
 
 export function getNextWorkingDay(today: Date) {
   const d = new Date(today);

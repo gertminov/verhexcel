@@ -5,7 +5,7 @@ const { user, loggedIn } = useUserSession();
   <OnyxAppLayout>
     <template #navBar>
       <OnyxNavBar app-name="Verhexcel" logoUrl="favicon.svg">
-        <template v-if="loggedIn" >
+        <template v-if="loggedIn">
           <OnyxNavItem link="/times" label="Zeiten" />
           <OnyxNavItem link="/absence" label="Abwesenheit" />
           <OnyxNavItem link="/export" label="Export" />

@@ -1,10 +1,7 @@
 <script lang="ts" setup>
 import { type DateRange, type DateValue, useToast } from "sit-onyx";
 import { absenceTypes } from "~~/server/db/schema";
-import type {
-  AbsencesQuery,
-  SaveAbsencesBody,
-} from "#shared/types/absence.ts";
+import type { AbsencesQuery, SaveAbsencesBody } from "#shared/types/absence.ts";
 import { toISODate } from "~~/utils/date.ts";
 
 definePageMeta({
@@ -93,6 +90,7 @@ async function save() {
         <OnyxSelect
           v-model="type"
           label="Abwesenheits Typ"
+          placeholder="Arbeiten"
           list-label="Abwesenheits typen"
           :options="typeOptions"
         />
