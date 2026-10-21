@@ -1,44 +1,28 @@
-import type { TimeEntry, TimesQuery } from "#shared/types/time-entry.ts";
-import { type IsoDate, toISODate } from "~~/utils/date.ts";
-import { type DateValue, type TimeRange, useToast } from "sit-onyx";
-import {
-  calcBreaks,
-  parseHours,
-  type SimpleTimeEntry,
-  sumHours,
-} from "~~/utils/time.ts";
+import type {TimesQuery} from "#shared/types/time-entry.ts";
+import {type IsoDate, toISODate} from "~~/utils/date.ts";
+import {type DateValue, type TimeRange, useToast} from "sit-onyx";
+import {calcBreaks, parseHours, type SimpleTimeEntry, sumHours,} from "~~/utils/time.ts";
 
 export function useTimes(viewMonth: Ref<DateValue>) {
-  const query = computed<TimesQuery>(() => {
-    const d = new Date(viewMonth.value);
-    const year = d.getFullYear();
-    const month = d.getMonth();
-    return {
-      from: toISODate(new Date(year, month, 1)),
-      to: toISODate(new Date(year, month + 1, 0)),
-    };
-  });
+  const query = computed(() => buildQuery(viewMonth.value));
   const savedTimes = useFetch("/api/times", {
     query,
     key: () => `times-${query.value.from}/${query.value.to}`,
   });
 
-  const serverTimes = computed(() => {
-    const timesByDate: Record<string, TimeEntry[]> = {};
-    for (const t of savedTimes.data.value ?? [])
-      (timesByDate[t.date] ??= []).push(t);
-    return timesByDate;
-  });
+  const serverTimes = computed(() =>
+    Object.groupBy(savedTimes.data.value ?? [], (t) => t.date as IsoDate),
+  );
+  const getServerTimes = (date: IsoDate): SimpleTimeEntry[] =>
+    serverTimes.value[date] ?? [];
 
   const selectedDate = useState<Date>(() => new Date());
   const selectedISODate = computed(() => toISODate(selectedDate.value));
 
   // days left with unsaved or failed changes, shown instead of the server state
   const overrides = ref<Record<IsoDate, SimpleTimeEntry[]>>({});
-  const getServerTimes = (date: Date): SimpleTimeEntry[] =>
-    serverTimes.value[toISODate(date)] ?? [];
   const getTimesForDate = (date: Date): SimpleTimeEntry[] =>
-    overrides.value[toISODate(date)] ?? getServerTimes(date);
+    overrides.value[toISODate(date)] ?? getServerTimes(toISODate(date));
 
   const draftTimes = ref<SimpleTimeEntry[]>(
     copy(getTimesForDate(selectedDate.value)),
@@ -53,7 +37,7 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   );
   const displayTimeEntries = computed(() => [
     ...draftTimes.value,
-    emptyTimeEntry(selectedDate.value),
+    buildEmptyTime(selectedDate.value),
   ]);
 
   const workingTime = computed(() =>
@@ -71,8 +55,9 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   ) {
     if (value && typeof value != "string")
       throw new Error("TimeRange not allowed");
-    if (!draftTimes.value[idx])
-      draftTimes.value[idx] = emptyTimeEntry(selectedDate.value);
+    if (!draftTimes.value[idx]) {
+      draftTimes.value[idx] = buildEmptyTime(selectedDate.value);
+    }
     draftTimes.value[idx][field] = value ?? "";
   }
 
@@ -84,19 +69,18 @@ export function useTimes(viewMonth: Ref<DateValue>) {
     return hours > 0 ? hours.toFixed(2) : undefined;
   }
 
-  const toast = useToast();
-
   function selectDay(date: Date) {
     saveTimes();
     selectedDate.value = date;
     draftTimes.value = copy(getTimesForDate(date));
   }
 
+  const toast = useToast();
   async function saveTimes() {
     const cleanedDraft = cleanUp(draftTimes.value);
-    const date = selectedISODate.value
+    const date = selectedISODate.value;
 
-    const serverTimes = getServerTimes(selectedDate.value);
+    const serverTimes = getServerTimes(date);
     if (timesEqual(cleanedDraft, serverTimes)) {
       delete overrides.value[date];
       return;
@@ -104,7 +88,10 @@ export function useTimes(viewMonth: Ref<DateValue>) {
 
     overrides.value[date] = cleanedDraft;
     try {
-      await $fetch("/api/times", { method: "PUT", body: { date, entries: cleanedDraft } });
+      await $fetch("/api/times", {
+        method: "PUT",
+        body: { date, entries: cleanedDraft },
+      });
       await savedTimes.refresh();
       // a newer edit of this day may have replaced the entries meanwhile
       if (overrides.value[date] === cleanedDraft) delete overrides.value[date];
@@ -130,7 +117,17 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   };
 }
 
-const emptyTimeEntry = (date: Date): SimpleTimeEntry => ({
+function buildQuery(date: DateValue): TimesQuery {
+  const d = new Date(date);
+  const year = d.getFullYear();
+  const month = d.getMonth();
+  return {
+    from: toISODate(new Date(year, month, 1)),
+    to: toISODate(new Date(year, month + 1, 0)),
+  };
+}
+
+const buildEmptyTime = (date: Date): SimpleTimeEntry => ({
   start: "",
   end: "",
   date: toISODate(date),
@@ -144,10 +141,7 @@ const cleanUp = (entries: SimpleTimeEntry[]) =>
     .filter((t) => t.start && t.end)
     .sort((a, b) => a.start.localeCompare(b.start));
 
-function timesEqual(a: SimpleTimeEntry[], b: SimpleTimeEntry[]) {
-  const [x, y] = [cleanUp(a), cleanUp(b)];
-  return (
-    x.length === y.length &&
-    x.every((t, i) => t.start === y[i]!.start && t.end === y[i]!.end)
-  );
-}
+const timesEqual = (a: SimpleTimeEntry[], b: SimpleTimeEntry[]) =>
+  a.length === b.length &&
+  a.every((t, i) => t.start === b[i]!.start && t.end === b[i]!.end);
+
