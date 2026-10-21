@@ -5,6 +5,15 @@ export function toISODate(date: Date): IsoDate {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
 }
 
+// first and last day of the month containing date
+export function monthRange(date: Date | string | number) {
+  const d = new Date(date);
+  return {
+    from: toISODate(new Date(d.getFullYear(), d.getMonth(), 1)),
+    to: toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 0)),
+  };
+}
+
 export type IsoDate = `${number}-${string}-${string}`;
 
 export function getNextWorkingDay(today: Date) {

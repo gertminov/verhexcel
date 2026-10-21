@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { type DateRange, type DateValue, useToast } from "sit-onyx";
 import { absenceTypes } from "~~/server/db/schema";
-import type { AbsencesQuery, SaveAbsencesBody } from "#shared/types/absence.ts";
+import type { SaveAbsencesBody } from "#shared/types/absence.ts";
 import { toISODate } from "~~/utils/date.ts";
 
 definePageMeta({
@@ -9,17 +9,7 @@ definePageMeta({
 });
 
 const viewMonth = useState<DateValue>(() => new Date());
-const query = computed<AbsencesQuery>(() => {
-  const d = new Date(viewMonth.value);
-  return {
-    from: toISODate(new Date(d.getFullYear(), d.getMonth(), 1)),
-    to: toISODate(new Date(d.getFullYear(), d.getMonth() + 1, 0)),
-  };
-});
-const savedAbsences = await useFetch("/api/absences", { query });
-const absenceByDate = computed(
-  () => new Map(savedAbsences.data.value?.map((a) => [a.date, a.type])),
-);
+const { getAbsence, refresh } = useAbsences(viewMonth);
 
 const selectedRange = useState<DateRange>(() => ({
   start: new Date(),
@@ -59,7 +49,7 @@ async function save() {
     });
     return;
   }
-  await savedAbsences.refresh();
+  await refresh();
   selectedRange.value = { start: new Date(), end: new Date() };
   type.value = null;
 }
@@ -80,7 +70,7 @@ async function save() {
           <template #day="{ date }">
             <div class="w-full flex justify-center items-center relative">
               <span class="h-1 -top-1 absolute text-gray-400 text-xs">
-                {{ absenceByDate.get(toISODate(date)) }}
+                {{ getAbsence(date) }}
               </span>
             </div>
           </template>
