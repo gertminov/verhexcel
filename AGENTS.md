@@ -5,6 +5,8 @@ You are assisting another senior developer. He has all the context for the proje
 
 - always check for uncommited changes before you make any changes yourself. ( if there are uncommited changes, commit them)
 - add new files to git on creation
+- when working in a worktree: it branches from `main` HEAD, uncommitted changes in the main checkout are not visible. User commits WIP before handing off a task.
+- run `pnpm install` after creating a worktree. Start the dev server with `pnpm dev --port 3001` to avoid clashing with the main checkout.
 - Don't call functions with sideEffects in if statements. No `if(!(await saveToServer(data))) {return}` or similar
 - if a function needs a comment, reevaluate the function name. if the functions functionality is not trivial add a JsDoc comment instead of a normal one
 

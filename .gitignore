@@ -28,3 +28,6 @@ logs
 *.db-*
 
 Stundenzettel_2026_Heim.xlsx
+
+# Claude Code worktrees
+.claude/worktrees/
