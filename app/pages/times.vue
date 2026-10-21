@@ -22,11 +22,11 @@ const {
 
 const { isAbsent, getAbsence } = useAbsences(viewMonth);
 
-async function handleSave() {
+function handleSave() {
   let next = getNextWorkingDay(selectedDate.value);
   while (isAbsent(next)) next = getNextWorkingDay(next);
-  const success = await selectDay(next);
-  if (success) viewMonth.value = next;
+  selectDay(next);
+  viewMonth.value = next;
 }
 </script>
 

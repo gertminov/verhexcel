@@ -31,25 +31,25 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   });
 
   const selectedDate = useState<Date>(() => new Date());
+  const selectedISODate = computed(() => toISODate(selectedDate.value));
 
-  // server data arriving late reseeds the draftTimes, unless the user already edited it
-  watch(
-    () => serverTimes.value[toISODate(selectedDate.value)],
-    (now, before) => {
-      if (timesEqual(draftTimes.value, before ?? []))
-        draftTimes.value = copy(now ?? []);
-    },
-  );
-
-  // local writes (optimistic or confirmed), independent of which month is fetched
+  // days left with unsaved or failed changes, shown instead of the server state
   const overrides = ref<Record<IsoDate, SimpleTimeEntry[]>>({});
+  const getServerTimes = (date: Date): SimpleTimeEntry[] =>
+    serverTimes.value[toISODate(date)] ?? [];
   const getTimesForDate = (date: Date): SimpleTimeEntry[] =>
-    overrides.value[toISODate(date)] ??
-    serverTimes.value[toISODate(date)] ??
-    [];
+    overrides.value[toISODate(date)] ?? getServerTimes(date);
 
   const draftTimes = ref<SimpleTimeEntry[]>(
     copy(getTimesForDate(selectedDate.value)),
+  );
+
+  // data arriving late seeds the draft, unless the user already started typing
+  watch(
+    () => getTimesForDate(selectedDate.value),
+    (now) => {
+      if (!draftTimes.value.length) draftTimes.value = copy(now);
+    },
   );
   const displayTimeEntries = computed(() => [
     ...draftTimes.value,
@@ -85,47 +85,39 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   }
 
   const toast = useToast();
-  let saving = false;
 
-  async function selectDay(date: Date) {
-    if (saving) return false;
-    const success = await saveTimes();
-    if (!success) return false;
+  function selectDay(date: Date) {
+    saveTimes();
     selectedDate.value = date;
     draftTimes.value = copy(getTimesForDate(date));
-    return true;
   }
 
   async function saveTimes() {
-    const cleanDraft = cleanUp(draftTimes.value);
-    const date = toISODate(selectedDate.value);
-    const prev = overrides.value[date];
-    if (timesEqual(cleanDraft, getTimesForDate(selectedDate.value)))
-      return true;
+    const cleanedDraft = cleanUp(draftTimes.value);
+    const date = selectedISODate.value
 
-    overrides.value[date] = cleanDraft;
-    saving = true;
+    const serverTimes = getServerTimes(selectedDate.value);
+    if (timesEqual(cleanedDraft, serverTimes)) {
+      delete overrides.value[date];
+      return;
+    }
+
+    overrides.value[date] = cleanedDraft;
     try {
-      overrides.value[date] = await $fetch("/api/times", {
-        method: "PUT",
-        body: { date, entries: cleanDraft },
-      });
-      return true;
+      await $fetch("/api/times", { method: "PUT", body: { date, entries: cleanedDraft } });
+      await savedTimes.refresh();
+      // a newer edit of this day may have replaced the entries meanwhile
+      if (overrides.value[date] === cleanedDraft) delete overrides.value[date];
     } catch (e: any) {
-      if (prev) overrides.value[date] = prev;
-      else delete overrides.value[date];
       toast.show({
         headline: `Saving ${date} failed`,
         description: e.data?.message ?? e.message,
         color: "danger",
       });
-      return false;
-    } finally {
-      saving = false;
     }
   }
 
-  onBeforeRouteLeave(() => saveTimes());
+  onBeforeRouteLeave(() => void saveTimes());
 
   return {
     displayTimeEntries: readonly(displayTimeEntries),
