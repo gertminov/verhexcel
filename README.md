@@ -1,5 +1,7 @@
 # Verhecxel
 
+![verhexel](./screenshot.jpg)
+
 Time tracker which exports data to Excel.
 I wanted to try out the sit-onyx UI library, and my mother has to track her times in the excel sheet of hell.
 This is the solution to both of these problems.
