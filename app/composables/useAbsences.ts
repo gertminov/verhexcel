@@ -13,6 +13,10 @@ export function useAbsences(viewMonth: Ref<DateValue>) {
     const type = getAbsence(date);
     return !!type && type != "UH" && type != "KR";
   };
+  const getAbsencesBetween = (from: Date, to: Date) =>
+    (savedAbsences.data.value ?? [])
+      .filter((a) => a.date >= toISODate(from) && a.date <= toISODate(to))
+      .map((a) => a.type);
 
   const toast = useToast();
   // returns false if saving failed
@@ -44,6 +48,7 @@ export function useAbsences(viewMonth: Ref<DateValue>) {
 
   return {
     getAbsence,
+    getAbsencesBetween,
     isAbsent,
     saveAbsences,
   };

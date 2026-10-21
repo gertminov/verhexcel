@@ -1,38 +1,44 @@
 <script lang="ts" setup>
-import { type DateRange, type DateValue } from "sit-onyx";
-import { absenceTypes } from "~~/server/db/schema";
-import type { SaveAbsencesBody } from "#shared/types/absence.ts";
+import {type DateRange, type DateValue} from "sit-onyx";
+import {iconTrash} from "@sit-onyx/icons";
+import {type SaveAbsencesBody, typeOptions} from "#shared/types/absence.ts";
 
 definePageMeta({
   middleware: ["auth"],
 });
 
 const viewMonth = useState<DateValue>(() => new Date());
-const { getAbsence, saveAbsences } = useAbsences(viewMonth);
+const { getAbsence, getAbsencesBetween, saveAbsences } = useAbsences(viewMonth);
 
-const selectedRange = useState<DateRange>(() => ({
-  start: new Date(),
-  end: new Date(),
-}));
+const selectedRange = useState<DateRange | null>(() => null);
 const type = ref<SaveAbsencesBody["type"]>(null);
-const typeLabels: Record<(typeof absenceTypes)[number], string> = {
-  U: "Urlaub",
-  UH: "Urlaub ½ Tag",
-  K: "Krank",
-  KR: "Krank Restzeit",
-  G: "Gleittag",
-};
-const typeOptions = absenceTypes.map((t) => ({
-  value: t,
-  label: `${t} – ${typeLabels[t]}`,
-}));
+
+const mixed = ref(false);
+const selectedTypes = computed(() => {
+  const range = selectedRange.value;
+  return new Set(
+    range ? getAbsencesBetween(range.start, range.end ?? range.start) : [],
+  );
+});
+watch(selectedTypes, (types) => {
+  mixed.value = types.size > 1;
+  type.value = types.size == 1 ? [...types][0]! : null;
+});
+
+
+const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
+const selectedRangeLabel = computed(() => {
+  if (!selectedRange.value) return "Kein Zeitraum ausgewählt";
+  const { start, end = start } = selectedRange.value;
+  return dateFormat.formatRange(start, end);
+});
 
 async function save() {
+  if (!selectedRange.value) return;
   const { start, end = start } = selectedRange.value;
   const saved = await saveAbsences(start, end, type.value);
   if (!saved) return;
-  selectedRange.value = { start: new Date(), end: new Date() };
-  type.value = null;
+  selectedRange.value = null;
 }
 </script>
 
@@ -58,18 +64,40 @@ async function save() {
         </OnyxCalendar>
       </div>
       <div class="mt-4">
-        <OnyxSelect
-          v-model="type"
-          label="Abwesenheits Typ"
-          placeholder="Arbeiten"
-          list-label="Abwesenheits typen"
-          :options="typeOptions"
-        />
+        <div class="pb-2">Auswahl: {{ selectedRangeLabel }}</div>
+        <div class="flex items-end gap-2">
+          <OnyxSelect
+            v-model="type"
+            class="grow"
+            label="Abwesenheits Typ"
+            placeholder="Arbeiten"
+            list-label="Abwesenheits typen"
+            :options="typeOptions"
+            :disabled="!selectedRange"
+            :value-label="mixed ? 'Gemischt' : undefined"
+            @update:model-value="mixed = false"
+          />
+          <OnyxIconButton
+            label="Abwesenheiten löschen"
+            :icon="iconTrash"
+            color="danger"
+            :disabled="!selectedTypes.size"
+            @click="
+              type = null;
+              mixed = false;
+            "
+          />
+        </div>
       </div>
     </div>
     <template #footer>
       <div class="max-w-xl mx-auto">
-        <OnyxButton label="Speichern" @click="save" class="w-full" />
+        <OnyxButton
+          label="Speichern"
+          :disabled="!selectedRange || mixed"
+          @click="save"
+          class="w-full"
+        />
       </div>
     </template>
   </OnyxPageLayout>

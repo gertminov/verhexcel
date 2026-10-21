@@ -22,3 +22,15 @@ export const saveAbsencesBody = z
     "range must not exceed one year",
   );
 export type SaveAbsencesBody = z.input<typeof saveAbsencesBody>;
+
+const typeLabels: Record<(typeof absenceTypes)[number], string> = {
+    U: "Urlaub",
+    UH: "Urlaub ½ Tag",
+    K: "Krank",
+    KR: "Krank Restzeit",
+    G: "Gleittag",
+};
+export const typeOptions = absenceTypes.map((t) => ({
+    value: t,
+    label: `${t} – ${typeLabels[t]}`,
+}));

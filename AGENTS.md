@@ -9,14 +9,15 @@ You are assisting another senior developer. He has all the context for the proje
 
 ## Worktree
 
-You work in your own git worktree (`.claude/worktrees/<name>`) on your own branch. 
+You work in one persistent git worktree, `.claude/worktrees/agent`, on branch `agent`. Reuse it for every task.
+If it does not exist, create it from the main checkout: `git worktree add .claude/worktrees/agent -b agent main`.
 The user's main checkout (branch `main`) is the first entry of `git worktree list`:
 `MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2)`
 Never edit files in the user's checkout, except for the merge step below, and only when asked.
 
-### Setup (once per worktree)
+### Setup (once, when the worktree is created)
 - `pnpm install`
-- `.env` and `local.db` are copied in via `.worktreeinclude`. Use only these copies.
+- Copy `.env` and `local.db` from `$MAIN` into the worktree. Use only these copies.
 
 ### Before each task: sync with the user's current state
 If your branch has commits after the last BASE that the user has not merged or discarded, ask before syncing.
