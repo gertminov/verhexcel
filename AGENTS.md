@@ -3,12 +3,35 @@ You are assisting another senior developer. He has all the context for the proje
 
 ## General Rules
 
-- always check for uncommited changes before you make any changes yourself. ( if there are uncommited changes, commit them)
 - add new files to git on creation
-- when working in a worktree: it branches from `main` HEAD, uncommitted changes in the main checkout are not visible. User commits WIP before handing off a task.
-- run `pnpm install` after creating a worktree. Start the dev server with `pnpm dev --port 3001` to avoid clashing with the main checkout.
 - Don't call functions with sideEffects in if statements. No `if(!(await saveToServer(data))) {return}` or similar
 - if a function needs a comment, reevaluate the function name. if the functions functionality is not trivial add a JsDoc comment instead of a normal one
+
+## Worktree
+
+You work in your own git worktree (`.claude/worktrees/<name>`) on your own branch. The user's main checkout is `/Users/jacobheim/Coding/JS/verhecxel` (branch `main`). Never edit files in the user's checkout, except for the merge step below, and only when asked.
+
+### Setup (once per worktree)
+- `pnpm install`
+- `.env` and `local.db` are copied in via `.worktreeinclude`. Use only these copies, never the user's `local.db`.
+
+### Before each task: sync with the user's current state
+If your branch has commits after the last BASE that the user has not merged or discarded, ask before syncing.
+1. Snapshot the user's uncommitted changes without touching their files:
+   `git -C /Users/jacobheim/Coding/JS/verhecxel add -A && SNAP=$(git -C /Users/jacobheim/Coding/JS/verhecxel stash create)`
+2. In your worktree, reset and apply the snapshot:
+   `git reset --hard main`, then, if `$SNAP` is not empty, `git stash apply $SNAP`.
+3. Commit the result as `base: user WIP` (use `--allow-empty` if there were no changes). Remember this commit's hash: it is the BASE.
+
+### While working
+- Commit your changes in small, clearly described commits on top of BASE. Never amend or squash BASE.
+- Run the dev server with `pnpm dev --port 3001`. Never use port 3000.
+- When done, report: what you changed, how to test it (`http://localhost:3001`), and the BASE hash.
+
+### Merging (only when the user says so)
+Apply your commits to the user's checkout as uncommitted changes, never as commits:
+`git -C "$MAIN" cherry-pick --no-commit <BASE>..<your-branch>`
+If there are conflicts, stop and tell the user which files are affected. Do not resolve them in the user's checkout yourself.
 
 ## The ladder
 
