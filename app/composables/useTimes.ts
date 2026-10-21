@@ -88,14 +88,14 @@ export function useTimes(viewMonth: Ref<DateValue>) {
   let saving = false;
 
   async function selectDay(date: Date) {
+    if (saving) return false;
     const success = await saveTimes();
-    if (saving || !success) return false;
+    if (!success) return false;
     selectedDate.value = date;
     draftTimes.value = copy(getTimesForDate(date));
     return true;
   }
 
-  // saves the draftTimes of the selected day if it changed; false if the save failed
   async function saveTimes() {
     const cleanDraft = cleanUp(draftTimes.value);
     const date = toISODate(selectedDate.value);
