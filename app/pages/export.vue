@@ -3,15 +3,30 @@ definePageMeta({
   middleware: ["auth"],
 });
 
-const year = ref(new Date().getFullYear());
+const { data: years } = useFetch("/api/export/years");
 </script>
 
 <template>
-  <div class="m-4 flex items-end justify-center gap-4">
-    <OnyxInput v-model="year" label="Jahr" type="number" />
-    <OnyxButton
-      label="Excel herunterladen"
-      @click="navigateTo(`/api/export?year=${year}`, { external: true })"
-    />
-  </div>
+  <OnyxPageLayout no-padding class="px-4 md:px-8 py-4">
+    <div class="max-w-xl mx-auto">
+      <h2 class="pb-4">Export</h2>
+      <ul
+          v-if="years?.length"
+          class="divide-y divide-slate-200"
+      >
+        <OnyxListItem
+            v-for="year in years"
+            :key="year"
+            class="flex items-center justify-between"
+        >
+          {{ year }}
+          <OnyxButton
+              label="Excel herunterladen"
+              @click="navigateTo(`/api/export?year=${year}`, { external: true })"
+          />
+        </OnyxListItem>
+      </ul>
+      <p v-else>Keine Einträge vorhanden</p>
+    </div>
+  </OnyxPageLayout>
 </template>
