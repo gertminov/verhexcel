@@ -11,7 +11,7 @@ You are assisting another senior developer. He has all the context for the proje
 
 You work in your own git worktree (`.claude/worktrees/<name>`) on your own branch. The user's main checkout (branch `main`) is the first entry of `git worktree list`:
 `MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2)`
- Never edit files in the user's checkout, except for the merge step below, and only when asked.
+Never edit files in the user's checkout, except for the merge step below, and only when asked.
 
 ### Setup (once per worktree)
 - `pnpm install`
