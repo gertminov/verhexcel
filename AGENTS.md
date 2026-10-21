@@ -9,7 +9,9 @@ You are assisting another senior developer. He has all the context for the proje
 
 ## Worktree
 
-You work in your own git worktree (`.claude/worktrees/<name>`) on your own branch. The user's main checkout is `../../..` relative to your worktree root (branch `main`). Never edit files in the user's checkout, except for the merge step below, and only when asked.
+You work in your own git worktree (`.claude/worktrees/<name>`) on your own branch. The user's main checkout (branch `main`) is the first entry of `git worktree list`:
+`MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2)`
+ Never edit files in the user's checkout, except for the merge step below, and only when asked.
 
 ### Setup (once per worktree)
 - `pnpm install`
@@ -18,7 +20,7 @@ You work in your own git worktree (`.claude/worktrees/<name>`) on your own branc
 ### Before each task: sync with the user's current state
 If your branch has commits after the last BASE that the user has not merged or discarded, ask before syncing.
 1. Snapshot the user's uncommitted changes without touching their files:
-   `git -C ../../.. add -A && SNAP=$(git -C ../../.. stash create)`
+   `git -C "$MAIN" add -A && SNAP=$(git -C "$MAIN" stash create)`
 2. In your worktree, reset and apply the snapshot:
    `git reset --hard main`, then, if `$SNAP` is not empty, `git stash apply $SNAP`.
 3. Commit the result as `base: user WIP` (use `--allow-empty` if there were no changes). Remember this commit's hash: it is the BASE.
