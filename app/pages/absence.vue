@@ -29,7 +29,8 @@ const typeOptions = absenceTypes.map((t) => ({
 
 async function save() {
   const { start, end = start } = selectedRange.value;
-  if (!(await saveAbsences(start, end, type.value))) return;
+  const saved = await saveAbsences(start, end, type.value);
+  if (!saved) return;
   selectedRange.value = { start: new Date(), end: new Date() };
   type.value = null;
 }

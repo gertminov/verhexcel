@@ -4,6 +4,7 @@ You are assisting another senior developer. He has all the context for the proje
 ## General Rules
 
 - always check for uncommited changes before you make any changes yourself. ( if there are uncommited changes, commit them)
+- add new files to git on creation
 - Don't call functions with sideEffects in if statements. No `if(!(await saveToServer(data))) {return}` or similar
 - if a function needs a comment, reevaluate the function name. if the functions functionality is not trivial add a JsDoc comment instead of a normal one
 
