@@ -1,15 +1,14 @@
 <script lang="ts" setup>
-import { type DateRange, type DateValue, useToast } from "sit-onyx";
+import { type DateRange, type DateValue } from "sit-onyx";
 import { absenceTypes } from "~~/server/db/schema";
 import type { SaveAbsencesBody } from "#shared/types/absence.ts";
-import { toISODate } from "~~/utils/date.ts";
 
 definePageMeta({
   middleware: ["auth"],
 });
 
 const viewMonth = useState<DateValue>(() => new Date());
-const { getAbsence, refresh } = useAbsences(viewMonth);
+const { getAbsence, saveAbsences } = useAbsences(viewMonth);
 
 const selectedRange = useState<DateRange>(() => ({
   start: new Date(),
@@ -28,28 +27,9 @@ const typeOptions = absenceTypes.map((t) => ({
   label: `${t} – ${typeLabels[t]}`,
 }));
 
-const toast = useToast();
-
 async function save() {
   const { start, end = start } = selectedRange.value;
-  try {
-    await $fetch("/api/absences", {
-      method: "PUT",
-      body: {
-        from: toISODate(new Date(start)),
-        to: toISODate(new Date(end)),
-        type: type.value,
-      } satisfies SaveAbsencesBody,
-    });
-  } catch (e: any) {
-    toast.show({
-      headline: "Saving absence failed",
-      description: e.data?.message ?? e.message,
-      color: "danger",
-    });
-    return;
-  }
-  await refresh();
+  if (!(await saveAbsences(start, end, type.value))) return;
   selectedRange.value = { start: new Date(), end: new Date() };
   type.value = null;
 }

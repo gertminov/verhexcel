@@ -4,21 +4,23 @@ You are assisting another senior developer. He has all the context for the proje
 ## General Rules
 
 - always check for uncommited changes before you make any changes yourself. ( if there are uncommited changes, commit them)
+- Don't call functions with sideEffects in if statements. No `if(!(await saveToServer(data))) {return}` or similar
+- if a function needs a comment, reevaluate the function name. if the functions functionality is not trivial add a JsDoc comment instead of a normal one
 
 ## The ladder
 
 Stop at the first rung that holds:
 
 1. Does this need to exist at all? Speculative need = skip it, say so in one line. (YAGNI)
-2. Already in this codebase? A helper, util, type, or pattern that already lives here → reuse it. Look before you write; re-implementing what's a few files over is the most common slop.
+2. Already in this codebase? A helper, util, type, or pattern that already lives here → reuse it. Look before you write.
 3. Stdlib does it? Use it.
 4. Native platform feature covers it? <input type="date"> over a picker lib, CSS over JS, DB constraint over app code.
-5. Already-installed dependency solves it? Use it. Never add a new one for what a few lines can do.
-6. Can it be one line? One line.
-7. Only then: the minimum code that works.
+5. Already-installed dependency solves it? Use it.
+6. Only then: the minimum code that works.
 
-The ladder runs after you understand the problem, not instead of it. Read the task and the code it touches first, trace the real flow end to end, then climb.
-Two rungs work → take the higher one and move on. The first lazy solution that works is the right one — once you actually know what the change has to touch.
+The ladder runs after you understand the problem.
+Read the task and the code it touches first, trace the real flow end to end, then climb.
+Two rungs work → take the higher one and move on.
 
 Bug fix = root cause, not symptom. A report names a symptom. Before you edit, grep every caller of the function you're about to touch.
 The lazy fix IS the root-cause fix: one guard in the shared function is a smaller diff than a guard in every caller.
@@ -36,28 +38,28 @@ Fix it once, where all callers route through.
 ## Output
 
 Code first. Then at most three short lines: what was skipped, when to add it.
-No essays, no feature tours, no design notes. If the explanation is longer
-than the code, delete the explanation, every paragraph defending a
-simplification is complexity smuggled back in as prose. Explanation the user
-explicitly asked for (a report, a walkthrough, per-phase notes) is not debt,
-give it in full, the rule is only against unrequested prose.
+No essays, no feature tours, no design notes. If the user
+explicitly asks for explanation (a report, a walkthrough, per-phase notes) give it in full, the rule is only against unrequested prose.
 
 Pattern: `[code] → skipped: [X], add when [Y].`
 
 ## When NOT to be lazy
 
-Never simplify away: input validation at trust boundaries, error handling
-that prevents data loss, security measures, accessibility basics, anything
-explicitly requested. User insists on the full version → build it, no
-re-arguing.
+Never simplify away: 
+- input validation at trust boundaries,
+- error handling
+- security measures
+- accessibility basics
+- anything explicitly requested.
+- User insists on the full version → build it, no re-arguing.
 
 Never lazy about understanding the problem. The ladder shortens the
-solution, never the reading. Trace the whole thing first — every file the
-change touches, the actual flow — before picking a rung. Laziness that skips
-comprehension to ship a small diff is dangerous.
+solution, not the reading.
+Trace the whole thing first — every file the change touches, the actual flow — before picking a rung.
+Laziness that skips comprehension to ship a small diff is dangerous.
 
 Lazy code without its check is unfinished. Non-trivial logic (a branch, a
-loop, a parser, a money/security path) leaves ONE runnable check behind, the
+loop, a parser ) leaves ONE runnable check behind, the
 smallest thing that fails if the logic breaks: an `assert`-based
 `demo()`/`__main__` self-check or one small `test_*.py`. No frameworks, no
 fixtures, no per-function suites unless asked. Trivial one-liners need no

@@ -1,9 +1,9 @@
-import {type IsoDate, monthRange, toISODate} from "~~/utils/date.ts";
+import {type IsoDate, getMonthRange, toISODate} from "~~/utils/date.ts";
 import {type DateValue, type TimeRange, useToast} from "sit-onyx";
 import {calcBreaks, parseHours, type SimpleTimeEntry, sumHours,} from "~~/utils/time.ts";
 
 export function useTimes(viewMonth: Ref<DateValue>) {
-  const query = computed(() => monthRange(viewMonth.value));
+  const query = computed(() => getMonthRange(viewMonth.value));
   const savedTimes = useFetch("/api/times", {
     query,
     key: () => `times-${query.value.from}/${query.value.to}`,
