@@ -44,7 +44,7 @@ The local `main` is shared by all worktrees. Don't fetch, pull, or push.
   ```sh
   git sparse-checkout set --no-cone '/*' '!/.scratch/'
   git config --worktree sparse.expectFilesOutsideOfPatterns true
-  ex="$(git rev-parse --absolute-git-dir)/info/exclude"; mkdir -p "$(dirname "$ex")"; echo '/.scratch' > "$ex"
+  ex="$(git rev-parse --absolute-git-dir)/info/exclude"; mkdir -p "$(dirname "$ex")"; printf '/.scratch\n.claude/settings.local.json\n' > "$ex"
   git config --worktree core.excludesFile "$ex"
   ln -s ../../../.scratch .scratch
   ```
