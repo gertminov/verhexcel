@@ -9,33 +9,17 @@ You are assisting another senior developer. He has all the context for the proje
 
 ## Worktree
 
-You work in one persistent git worktree, `.claude/worktrees/agent`, on branch `agent`. Reuse it for every task.
-If it does not exist, create it from the main checkout: `git worktree add .claude/worktrees/agent -b agent main`.
-The user's main checkout (branch `main`) is the first entry of `git worktree list`:
-`MAIN=$(git worktree list --porcelain | head -1 | cut -d' ' -f2)`
-Never edit files in the user's checkout, except for the merge step below, and only when asked.
+Two agents work in persistent worktrees, `.claude/worktrees/wt1` and `.claude/worktrees/wt2`. Each ticket gets its own branch `ticket/<feature>-NN-slug`, cut from `main`. The user reviews the branch and merges it into `main`. Agents never merge into `main`, rebase, push, or force-push. The one exception is the squash in `/finish-ticket`.
 
-### Setup (once, when the worktree is created)
-- `pnpm install`
-- Copy `.env` and `local.db` from `$MAIN` into the worktree. Use only these copies.
+The user starts each ticket with `/start-ticket <issue path>` after a `/clear`. Follow `.claude/skills/start-ticket/SKILL.md`. If you are asked to start a ticket without the slash command, follow the same steps.
 
-### Before each task: sync with the user's current state
-If your branch has commits after the last BASE that the user has not merged or discarded, ask before syncing.
-1. Snapshot the user's uncommitted changes without touching their files:
-   `git -C "$MAIN" add -A && SNAP=$(git -C "$MAIN" stash create)`
-2. In your worktree, reset and apply the snapshot:
-   `git reset --hard main`, then, if `$SNAP` is not empty, `git stash apply $SNAP`.
-3. Commit the result as `base: user WIP` (use `--allow-empty` if there were no changes). Remember this commit's hash: it is the BASE.
+Once review is done, the user runs `/finish-ticket`. It commits any remaining changes and squashes the branch into one commit. Follow `.claude/skills/finish-ticket/SKILL.md`.
 
-### While working
-- Commit your changes on top of BASE. Never amend or squash BASE.
-- Run the dev server with `pnpm dev --port 3001`.
-- When done, report: what you changed, how to test it and the BASE hash.
+None of this applies when the current branch is `main`.
 
-### Merging (only when the user says so)
-Apply your commits to the user's checkout as uncommitted changes, never as commits:
-`git -C "$MAIN" cherry-pick --no-commit <BASE>..<your-branch>`
-If there are conflicts, stop and tell the user which files are affected. Do not resolve them in the user's checkout yourself.
+### Issue tracker
+
+Tickets are local markdown files under `.scratch/<feature>/`. See `docs/agents/issue-tracker.md`.
 
 ## The ladder
 

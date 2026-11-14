@@ -1,6 +1,12 @@
 <script setup lang="ts">
 const { fetch } = useUserSession();
-const form = reactive({ name: "", email: "", password: "", invite: "" });
+const route = useRoute();
+const form = reactive({
+  name: "",
+  email: "",
+  password: "",
+  invite: String(route.query.invite ?? ""),
+});
 const error = ref("");
 
 async function submit() {
