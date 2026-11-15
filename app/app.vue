@@ -23,7 +23,7 @@ const navItems = computed<NavigationMenuItem[]>(() =>
       <UNavigationMenu :items="navItems" />
       <template #right>{{ user?.name }}</template>
     </UHeader>
-    <div :class="{ 'pb-20 lg:pb-0': navItems.length }">
+    <div :class="{ 'max-lg:pb-16 max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-4rem)]': navItems.length }">
       <NuxtPage />
     </div>
     <UNavigationMenu
