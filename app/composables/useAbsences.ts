@@ -1,44 +1,49 @@
-import { getMonthRange, toISODate } from "~~/utils/date.ts";
-import { type DateValue, useToast } from "sit-onyx";
+import {
+  type CalendarDate,
+  type DateValue,
+  toCalendarDate,
+} from "@internationalized/date";
+import { getMonthRange } from "~~/utils/date.ts";
+import { extractErrorMessage } from "~~/utils/error.ts";
 import type { SaveAbsencesBody } from "#shared/types/absence.ts";
 
-export function useAbsences(viewMonth: Ref<DateValue>) {
+export function useAbsences(viewMonth: Ref<CalendarDate>) {
   const query = computed(() => getMonthRange(viewMonth.value));
   const savedAbsences = useFetch("/api/absences", { query });
   const absenceByDate = computed(
     () => new Map(savedAbsences.data.value?.map((a) => [a.date, a.type])),
   );
-  const getAbsence = (date: Date) => absenceByDate.value.get(toISODate(date));
-  const isAbsent = (date: Date) => {
+  const getAbsence = (date: DateValue) =>
+    absenceByDate.value.get(toCalendarDate(date).toString());
+  const isAbsent = (date: DateValue) => {
     const type = getAbsence(date);
     return !!type && type != "UH" && type != "KR";
   };
-  const getAbsencesBetween = (from: Date, to: Date) =>
+  const getAbsencesBetween = ({ start, end }: CalendarRange) =>
     (savedAbsences.data.value ?? [])
-      .filter((a) => a.date >= toISODate(from) && a.date <= toISODate(to))
+      .filter((a) => a.date >= start.toString() && a.date <= end.toString())
       .map((a) => a.type);
 
   const toast = useToast();
   // returns false if saving failed
   async function saveAbsences(
-    from: Date,
-    to: Date,
+    { start, end }: CalendarRange,
     type: SaveAbsencesBody["type"],
   ) {
     try {
       await $fetch("/api/absences", {
         method: "PUT",
         body: {
-          from: toISODate(from),
-          to: toISODate(to),
+          from: start.toString(),
+          to: end.toString(),
           type,
         } satisfies SaveAbsencesBody,
       });
-    } catch (e: any) {
-      toast.show({
-        headline: "Saving absence failed",
-        description: e.data?.message ?? e.message,
-        color: "danger",
+    } catch (e) {
+      toast.add({
+        title: "Saving absence failed",
+        description: extractErrorMessage(e),
+        color: "error",
       });
       return false;
     }
@@ -53,3 +58,5 @@ export function useAbsences(viewMonth: Ref<DateValue>) {
     saveAbsences,
   };
 }
+
+export type CalendarRange = { start: CalendarDate; end: CalendarDate };

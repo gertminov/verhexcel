@@ -1,28 +1,43 @@
 <script setup lang="ts">
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
+import { extractErrorMessage } from "~~/utils/error.ts";
+
 const { fetch } = useUserSession();
-const form = reactive({ email: "", password: "" });
 const error = useState(() => "");
 
-async function submit() {
+const fields: AuthFormField[] = [
+  { name: "email", type: "email", label: "Email", required: true },
+  { name: "password", type: "password", label: "Password", required: true },
+];
+
+async function submit({ data }: FormSubmitEvent<Record<string, unknown>>) {
   error.value = "";
   try {
-    await $fetch("/api/login", { method: "POST", body: form });
+    await $fetch("/api/login", { method: "POST", body: data });
     await fetch();
     await navigateTo("/times");
-  } catch (e: any) {
-    error.value = e.data?.message ?? "Failed";
+  } catch (e) {
+    error.value = extractErrorMessage(e);
   }
 }
 </script>
 <template>
-  <AuthForm title="Login" :error="error" @submit="submit">
-    <OnyxInput v-model="form.email" label="Email" type="email" />
-    <OnyxInput v-model="form.password" label="Password" type="password" />
-    <template #footer>
-      <div class="mt-4">
-        Not registered yet?
-        <NuxtLink to="/register" class="text-sm mt-4">Register</NuxtLink>
-      </div>
-    </template>
-  </AuthForm>
+  <UMain class="flex items-center justify-center px-4">
+    <UPageCard class="w-full max-w-md">
+      <UAuthForm
+        title="Login"
+        :fields="fields"
+        :submit="{ label: 'Login' }"
+        @submit="submit"
+      >
+        <template v-if="error" #validation>
+          <UAlert color="error" :title="error" />
+        </template>
+        <template #footer>
+          Not registered yet?
+          <ULink to="/register" class="text-primary">Register</ULink>
+        </template>
+      </UAuthForm>
+    </UPageCard>
+  </UMain>
 </template>

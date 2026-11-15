@@ -1,7 +1,24 @@
-@layer theme, base, components, utilities;
+@import "tailwindcss";
+@import "@nuxt/ui";
 
-/* Import theme defaults (color scales, spacing rules, etc.) */
-@import "tailwindcss/theme" layer(theme);
+@theme static {
+  --color-custom-primary-50: oklch(98.2% 0.018 155.826);
+  --color-custom-primary-100: oklch(96.7% 0.049 156.202);
+  --color-custom-primary-200: oklch(92.4% 0.083 155.91);
+  --color-custom-primary-300: oklch(86.5% 0.121 154.122);
+  --color-custom-primary-400: oklch(79.4% 0.165 150.14);
+  --color-custom-primary-500: oklch(71.6% 0.207 148.02);
+  --color-custom-primary-600: oklch(63.2% 0.185 147.572);
+  --color-custom-primary-700: oklch(54.4% 0.158 147.858);
+  --color-custom-primary-800: oklch(45.3% 0.129 148.543);
+  --color-custom-primary-900: oklch(36% 0.1 149.479);
+  --color-custom-primary-950: oklch(26.6% 0.065 150.589);
+}
 
-/* Import layout & utility classes (flex, h-*, w-*, block, grid, etc.) */
-@import "tailwindcss/utilities" layer(utilities);
+:root, .light {
+  --ui-primary: var(--ui-color-primary-700);
+}
+
+.dark {
+  --ui-primary: var(--ui-color-primary-500);
+}

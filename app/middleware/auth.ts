@@ -1,5 +1,4 @@
-// @eslint-disable-next-line
-export default defineNuxtRouteMiddleware((to) => {
+export default defineNuxtRouteMiddleware((_) => {
   const { loggedIn } = useUserSession();
   if (!loggedIn.value) return navigateTo("/login");
 });

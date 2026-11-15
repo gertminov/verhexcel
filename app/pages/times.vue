@@ -1,5 +1,9 @@
 <script lang="ts" setup>
-import { type DateValue } from "sit-onyx";
+import {
+  type CalendarDate,
+  getLocalTimeZone,
+  today,
+} from "@internationalized/date";
 import { getNextWorkingDay } from "~~/utils/date.ts";
 import { useTimes } from "~/composables/useTimes.ts";
 import { useAbsences } from "~/composables/useAbsences.ts";
@@ -8,7 +12,8 @@ definePageMeta({
   middleware: ["auth"],
 });
 
-const viewMonth = useState<DateValue>(() => new Date());
+
+const viewMonth = shallowRef(today(getLocalTimeZone()));
 
 const {
   selectedDate,
@@ -31,63 +36,60 @@ function handleSave() {
 </script>
 
 <template>
-  <OnyxPageLayout no-padding class="px-4 md:px-8 py-4">
+  <UMain class="px-4 md:px-8 py-4 flex flex-col">
     <div class="flex flex-col items-center">
-      <h2>Zeiten</h2>
-      <OnyxCalendar
+      <h2 class="text-2xl font-semibold">Zeiten = Dino</h2>
+      <UCalendar
+        v-model:placeholder="viewMonth"
         :model-value="selectedDate"
-        @update:model-value="(d) => d && selectDay(new Date(d))"
-        v-model:view-month="viewMonth"
-        size="small"
-        selection-mode="single"
-        :disabled="isAbsent"
-        class="w-full max-w-xl"
+        prevent-deselect
+        :is-date-disabled="isAbsent"
+        :ui="{ cellTrigger: 'size-11 flex-col rounded-md' }"
+        @update:model-value="(d) => selectDay(d as CalendarDate)"
       >
-        <template #day="{ date }">
-          <div class="w-full flex justify-center items-center relative">
-            <span class="h-1 -top-1 absolute text-gray-400 text-sm">
-              {{
-                [getAbsence(date), getWorkingHoursForDate(date)]
-                  .filter(Boolean)
-                  .join(" ")
-              }}
-            </span>
-          </div>
+        <template #day="{ day }">
+          {{ day.day }}
+          <span class="text-dimmed text-xs leading-none">
+            {{
+              [getAbsence(day), getWorkingHoursForDate(day)]
+                .filter(Boolean)
+                .join(" ")
+            }}
+          </span>
         </template>
-      </OnyxCalendar>
+      </UCalendar>
     </div>
-    <div class="pt-4 grow max-w-xl mx-auto">
+    <div class="pt-4 grow max-w-xl mx-auto min-h-0 w-full flex flex-col">
       <div class="flex gap-4 justify-between">
         <span> Arbeitszeit: {{ workingTime.toFixed(2) }} </span>
         <span> Pause: {{ breakTime.toFixed(2) }} </span>
       </div>
-      <div class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2 grow">
         <template
           v-for="(time, index) in displayTimeEntries"
-          :key="selectedDate.getTime() + index"
+          :key="selectedDate.toString() + index"
         >
           <div class="flex gap-4">
-            <OnyxUnstableTimePicker
-              :model-value="time.start"
-              label="Start"
-              class="flex-1"
-              @update:model-value="(v) => setTime(index, 'start', v)"
-            />
-            <OnyxUnstableTimePicker
-              :model-value="time.end"
-              label="Ende"
-              class="flex-1"
-              @update:model-value="(v) => setTime(index, 'end', v)"
-            />
+            <UFormField label="Start" class="flex-1">
+              <UInput
+                type="time"
+                :model-value="time.start"
+                class="w-full"
+                @update:model-value="(v) => setTime(index, 'start', v)"
+              />
+            </UFormField>
+            <UFormField label="Ende" class="flex-1">
+              <UInput
+                type="time"
+                :model-value="time.end"
+                class="w-full"
+                @update:model-value="(v) => setTime(index, 'end', v)"
+              />
+            </UFormField>
           </div>
-          <!--          </template>-->
         </template>
       </div>
+      <UButton label="Speichern" block class="my-8" @click="handleSave()" />
     </div>
-    <template #footer>
-      <div class="max-w-xl mx-auto">
-        <OnyxButton label="Speichern" class="w-full" @click="handleSave()" />
-      </div>
-    </template>
-  </OnyxPageLayout>
+  </UMain>
 </template>

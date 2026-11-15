@@ -1,30 +1,48 @@
 <script setup lang="ts">
+import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
+import { extractErrorMessage } from "~~/utils/error.ts";
+
 const { fetch } = useUserSession();
 const route = useRoute();
-const form = reactive({
-  name: "",
-  email: "",
-  password: "",
-  invite: String(route.query.invite ?? ""),
-});
 const error = ref("");
 
-async function submit() {
+const fields: AuthFormField[] = [
+  { name: "name", type: "text", label: "Name", required: true },
+  { name: "email", type: "email", label: "Email", required: true },
+  { name: "password", type: "password", label: "Password", required: true },
+  {
+    name: "invite",
+    type: "text",
+    label: "Invite code",
+    required: true,
+    defaultValue: String(route.query.invite ?? ""),
+  },
+];
+
+async function submit({ data }: FormSubmitEvent<Record<string, unknown>>) {
   error.value = "";
   try {
-    await $fetch("/api/register", { method: "POST", body: form });
+    await $fetch("/api/register", { method: "POST", body: data });
     await fetch();
     await navigateTo("/times");
-  } catch (e: any) {
-    error.value = e.data?.message ?? "Failed";
+  } catch (e) {
+    error.value = extractErrorMessage(e);
   }
 }
 </script>
 <template>
-  <AuthForm title="Register" :error="error" @submit="submit">
-    <OnyxInput v-model="form.name" label="Name" />
-    <OnyxInput v-model="form.email" label="Email" type="email" />
-    <OnyxInput v-model="form.password" label="Password" type="password" />
-    <OnyxInput v-model="form.invite" label="Invite code" />
-  </AuthForm>
+  <UMain class="flex items-center justify-center px-4">
+    <UPageCard class="w-full max-w-md">
+      <UAuthForm
+        title="Register"
+        :fields="fields"
+        :submit="{ label: 'Register' }"
+        @submit="submit"
+      >
+        <template v-if="error" #validation>
+          <UAlert color="error" :title="error" />
+        </template>
+      </UAuthForm>
+    </UPageCard>
+  </UMain>
 </template>

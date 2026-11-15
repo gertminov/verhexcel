@@ -1,10 +1,10 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from "fflate";
 import {
   calcBreaks,
-  SimpleTimeEntry,
+  type SimpleTimeEntry,
   sumHours,
   toHours,
-} from "~~/utils/time.ts";
+} from "../../utils/time.ts";
 
 const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
