@@ -6,26 +6,37 @@ const { user, loggedIn } = useUserSession();
 const navItems = computed<NavigationMenuItem[]>(() =>
   loggedIn.value
     ? [
-        { label: "Zeiten", to: "/times" },
-        { label: "Abwesenheit", to: "/absence" },
-        { label: "Export", to: "/export" },
+        { label: "Zeiten", icon: "i-lucide-clock", to: "/times" },
+        { label: "Abwesenheit", icon: "i-lucide-calendar-off", to: "/absence" },
+        { label: "Export", icon: "i-lucide-file-spreadsheet", to: "/export" },
       ]
     : [],
 );
 </script>
 <template>
   <UApp :locale="de">
-    <UHeader>
+    <UHeader :toggle="false">
       <template #title>
         <img src="/favicon.svg" alt="" class="size-6" >
         Verhexcel
       </template>
       <UNavigationMenu :items="navItems" />
       <template #right>{{ user?.name }}</template>
-      <template #body>
-        <UNavigationMenu :items="navItems" orientation="vertical" class="-mx-2.5" />
-      </template>
     </UHeader>
-    <NuxtPage />
+    <div :class="{ 'max-lg:pb-16 max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-4rem)]': navItems.length }">
+      <NuxtPage />
+    </div>
+    <UNavigationMenu
+      v-if="navItems.length"
+      :items="navItems"
+      :ui="{
+        root: 'justify-around border-t border-default py-2',
+        item: 'py-0',
+        link: 'flex-col gap-1 px-3',
+        linkLeadingIcon: 'size-5',
+        linkLabel: 'text-[10px]/3 font-normal',
+      }"
+      class="fixed inset-x-0 bottom-0 z-50 w-full bg-default pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
+    />
   </UApp>
 </template>
