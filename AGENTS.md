@@ -6,6 +6,7 @@ You are assisting another senior developer. He has all the context for the proje
 - add new files to git on creation
 - Don't call functions with sideEffects in if statements. No `if(!(await saveToServer(data))) {return}` or similar
 - if a function needs a comment, reevaluate the function name. if the functions functionality is not trivial add a JsDoc comment instead of a normal one
+- vue controlflow (v-if, v-for etc.) should be used on <template> tags not on the element itself
 
 ## Worktree
 
