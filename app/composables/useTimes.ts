@@ -69,6 +69,10 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
     draftTimes.value[idx][field] = value;
   }
 
+  function removeTime(idx: number) {
+    draftTimes.value.splice(idx, 1);
+  }
+
   function getWorkingHoursForDate(date: DateValue) {
     const hours = getTimesForDate(toCalendarDate(date))
       .map((t) => parseHours(t.start, t.end))
@@ -120,6 +124,7 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
     breakTime,
     getWorkingHoursForDate,
     setTime,
+    removeTime,
     selectDay,
     selectedDate,
   };

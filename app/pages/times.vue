@@ -21,6 +21,7 @@ const {
   workingTime,
   breakTime,
   setTime,
+  removeTime,
   selectDay,
   getWorkingHoursForDate,
 } = useTimes(viewMonth);
@@ -86,6 +87,16 @@ function handleSave() {
                 @update:model-value="(v) => setTime(index, 'end', v)"
               />
             </UFormField>
+            <template v-if="index < displayTimeEntries.length - 1">
+              <UButton
+                icon="i-lucide-trash-2"
+                color="error"
+                variant="ghost"
+                aria-label="Eintrag löschen"
+                class="self-end"
+                @click="removeTime(index)"
+              />
+            </template>
           </div>
         </template>
       </div>
