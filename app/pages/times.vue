@@ -39,7 +39,7 @@ function handleSave() {
 <template>
   <UMain class="px-4 md:px-8 py-4 flex flex-col">
     <div class="flex flex-col items-center">
-      <h2 class="text-2xl font-semibold">Zeiten = Dino</h2>
+      <!-- <h2 class="text-2xl font-semibold">Zeiten</h2> -->
       <UCalendar
         v-model:placeholder="viewMonth"
         :model-value="selectedDate"
@@ -87,16 +87,17 @@ function handleSave() {
                 @update:model-value="(v) => setTime(index, 'end', v)"
               />
             </UFormField>
-            <template v-if="index < displayTimeEntries.length - 1">
-              <UButton
-                icon="i-lucide-trash-2"
-                color="error"
-                variant="ghost"
-                aria-label="Eintrag löschen"
-                class="self-end"
-                @click="removeTime(index)"
-              />
-            </template>
+            <div class="w-8 flex items-center">
+                <UButton
+                v-if="time.start || time.end"
+                  icon="i-lucide-trash-2"
+                  color="error"
+                  variant="ghost"
+                  aria-label="Eintrag löschen"
+                  class="self-end"
+                  @click="removeTime(index)"
+                />
+            </div>
           </div>
         </template>
       </div>
