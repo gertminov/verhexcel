@@ -7,10 +7,10 @@ if (loggedIn.value) {
 
 <template>
   <UMain class="flex flex-col items-center justify-center">
-    <h1 class="text-center text-3xl font-semibold">Welcome to Verhexcel</h1>
+    <h1 class="text-center text-3xl font-semibold">Willkommen bei Verhexcel</h1>
     <div class="mt-8 flex flex-col gap-2">
-      <UButton block label="Login" to="/login" />
-      <UButton block variant="outline" label="Register" to="/register" />
+      <UButton block label="Anmelden" to="/login" />
+      <UButton block variant="outline" label="Registrieren" to="/register" />
     </div>
   </UMain>
 </template>

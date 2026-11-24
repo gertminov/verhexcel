@@ -88,8 +88,8 @@ function handleSave() {
               />
             </UFormField>
             <div class="w-8 flex items-center">
+              <template v-if="time.start || time.end">
                 <UButton
-                v-if="time.start || time.end"
                   icon="i-lucide-trash-2"
                   color="error"
                   variant="ghost"
@@ -97,6 +97,7 @@ function handleSave() {
                   class="self-end"
                   @click="removeTime(index)"
                 />
+              </template>
             </div>
           </div>
         </template>

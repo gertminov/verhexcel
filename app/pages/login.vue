@@ -6,8 +6,8 @@ const { fetch } = useUserSession();
 const error = useState(() => "");
 
 const fields: AuthFormField[] = [
-  { name: "email", type: "email", label: "Email", required: true },
-  { name: "password", type: "password", label: "Password", required: true },
+  { name: "email", type: "email", label: "E-Mail", required: true },
+  { name: "password", type: "password", label: "Passwort", required: true },
 ];
 
 async function submit({ data }: FormSubmitEvent<Record<string, unknown>>) {
@@ -25,17 +25,17 @@ async function submit({ data }: FormSubmitEvent<Record<string, unknown>>) {
   <UMain class="flex items-center justify-center px-4">
     <UPageCard class="w-full max-w-md">
       <UAuthForm
-        title="Login"
+        title="Anmelden"
         :fields="fields"
-        :submit="{ label: 'Login' }"
+        :submit="{ label: 'Anmelden' }"
         @submit="submit"
       >
         <template v-if="error" #validation>
           <UAlert color="error" :title="error" />
         </template>
         <template #footer>
-          Not registered yet?
-          <ULink to="/register" class="text-primary">Register</ULink>
+          Noch kein Konto?
+          <ULink to="/register" class="text-primary">Registrieren</ULink>
         </template>
       </UAuthForm>
     </UPageCard>

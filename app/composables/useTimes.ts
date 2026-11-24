@@ -109,7 +109,7 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
       if (overrides.value[date] === cleanedDraft) Reflect.deleteProperty(overrides.value, date);
     } catch (e) {
       toast.add({
-        title: `Saving ${date} failed`,
+        title: `Speichern für ${new Date(date).toLocaleDateString("de-DE", { timeZone: "UTC" })} fehlgeschlagen`,
         description: extractErrorMessage(e),
         color: "error",
       });

@@ -8,7 +8,7 @@ export default defineEventHandler(async (event) => {
   const { email, password } = await readValidatedBody(event, body.parse);
   const [user] = await db.select().from(users).where(eq(users.email, email));
   if (!user || !(await verifyPassword(user.password, password))) {
-    throw createError({ statusCode: 401, message: "Bad credentials" });
+    throw createError({ statusCode: 401, message: "E-Mail oder Passwort falsch" });
   }
   await setUserSession(event, {
     user: { id: user.id, name: user.name, email: user.email },

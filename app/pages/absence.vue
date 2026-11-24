@@ -74,7 +74,7 @@ async function save() {
       <div class="mt-4 grow">
         <div class="pb-2">Auswahl: {{ selectedRangeLabel }}</div>
         <div class="flex items-end gap-2">
-          <UFormField label="Abwesenheits Typ" class="grow">
+          <UFormField label="Abwesenheitstyp" class="grow">
             <USelect
               :model-value="selectedType ?? undefined"
               class="w-full"

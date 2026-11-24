@@ -21,13 +21,13 @@ export default defineEventHandler(async (event) => {
     given.length !== expected.length ||
     !timingSafeEqual(given, expected)
   )
-    throw createError({ statusCode: 403, message: "Invalid invite code" });
+    throw createError({ statusCode: 403, message: "Ungültiger Einladungscode" });
   const [user] = await db
     .insert(users)
     .values({ name, email, password: await hashPassword(password) })
     .onConflictDoNothing()
     .returning();
-  if (!user) throw createError({ statusCode: 409, message: "Email taken" });
+  if (!user) throw createError({ statusCode: 409, message: "E-Mail wird bereits verwendet" });
   await setUserSession(event, {
     user: { id: user.id, name: user.name, email: user.email },
   });

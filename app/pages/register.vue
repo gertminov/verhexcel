@@ -8,12 +8,12 @@ const error = ref("");
 
 const fields: AuthFormField[] = [
   { name: "name", type: "text", label: "Name", required: true },
-  { name: "email", type: "email", label: "Email", required: true },
-  { name: "password", type: "password", label: "Password", required: true },
+  { name: "email", type: "email", label: "E-Mail", required: true },
+  { name: "password", type: "password", label: "Passwort", required: true },
   {
     name: "invite",
     type: "text",
-    label: "Invite code",
+    label: "Einladungscode",
     required: true,
     defaultValue: String(route.query.invite ?? ""),
   },
@@ -34,9 +34,9 @@ async function submit({ data }: FormSubmitEvent<Record<string, unknown>>) {
   <UMain class="flex items-center justify-center px-4">
     <UPageCard class="w-full max-w-md">
       <UAuthForm
-        title="Register"
+        title="Registrieren"
         :fields="fields"
-        :submit="{ label: 'Register' }"
+        :submit="{ label: 'Registrieren' }"
         @submit="submit"
       >
         <template v-if="error" #validation>

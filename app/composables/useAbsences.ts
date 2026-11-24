@@ -41,7 +41,7 @@ export function useAbsences(viewMonth: Ref<CalendarDate>) {
       });
     } catch (e) {
       toast.add({
-        title: "Saving absence failed",
+        title: "Abwesenheit konnte nicht gespeichert werden",
         description: extractErrorMessage(e),
         color: "error",
       });

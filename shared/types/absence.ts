@@ -16,10 +16,10 @@ export const saveAbsencesBody = z
     to: z.iso.date(),
     type: z.enum(absenceTypes).nullable(),
   })
-  .refine((b) => b.from <= b.to, "from must not be after to")
+  .refine((b) => b.from <= b.to, "Startdatum darf nicht nach dem Enddatum liegen")
   .refine(
     (b) => Date.parse(b.to) - Date.parse(b.from) <= 366 * 864e5,
-    "range must not exceed one year",
+    "Zeitraum darf höchstens ein Jahr umfassen",
   );
 export type SaveAbsencesBody = z.input<typeof saveAbsencesBody>;
 

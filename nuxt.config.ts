@@ -4,6 +4,7 @@ export default defineNuxtConfig({
   devtools: { enabled: true },
   modules: ["@nuxt/ui", "nuxt-auth-utils", "@nuxt/eslint"],
   css: ["~/assets/css/main.css"],
+  app: { head: { htmlAttrs: { lang: "de" } } },
   runtimeConfig: {
     session: { cookie: { secure: process.env.NODE_ENV === "production" } },
   },

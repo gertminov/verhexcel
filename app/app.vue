@@ -26,17 +26,18 @@ const navItems = computed<NavigationMenuItem[]>(() =>
     <div :class="{ 'max-lg:pb-16 max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-4rem)]': navItems.length }">
       <NuxtPage />
     </div>
-    <UNavigationMenu
-      v-if="navItems.length"
-      :items="navItems"
-      :ui="{
-        root: 'justify-around border-t border-default py-2',
-        item: 'py-0',
-        link: 'flex-col gap-1 px-3',
-        linkLeadingIcon: 'size-5',
-        linkLabel: 'text-[10px]/3 font-normal',
-      }"
-      class="fixed inset-x-0 bottom-0 z-50 w-full bg-default pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
-    />
+    <template v-if="navItems.length">
+      <UNavigationMenu
+        :items="navItems"
+        :ui="{
+          root: 'justify-around border-t border-default py-2',
+          item: 'py-0',
+          link: 'flex-col gap-1 px-3',
+          linkLeadingIcon: 'size-5',
+          linkLabel: 'text-[10px]/3 font-normal',
+        }"
+        class="fixed inset-x-0 bottom-0 z-50 w-full bg-default pb-[calc(0.5rem+env(safe-area-inset-bottom))] lg:hidden"
+      />
+    </template>
   </UApp>
 </template>
