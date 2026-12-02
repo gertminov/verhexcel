@@ -28,6 +28,11 @@ const {
 
 const { isAbsent, getAbsence } = useAbsences(viewMonth);
 
+const updateStart = (index: number, value: string) =>
+  setTime(index, "start", value);
+const updateEnd = (index: number, value: string) =>
+  setTime(index, "end", value);
+
 function handleSave() {
   let next = getNextWorkingDay(selectedDate.value);
   while (isAbsent(next)) next = getNextWorkingDay(next);
@@ -65,44 +70,24 @@ function handleSave() {
         <span> Arbeitszeit: {{ workingTime.toFixed(2) }} </span>
         <span> Pause: {{ breakTime.toFixed(2) }} </span>
       </div>
-      <div class="flex flex-col gap-2 grow">
+      <div class="flex flex-col gap-2 grow pt-2">
         <template
           v-for="(time, index) in displayTimeEntries"
           :key="selectedDate.toString() + index"
         >
-          <div class="flex gap-4">
-            <UFormField label="Start" class="flex-1">
-              <UInput
-                type="time"
-                :model-value="time.start"
-                class="w-full"
-                @update:model-value="(v) => setTime(index, 'start', v)"
-              />
-            </UFormField>
-            <UFormField label="Ende" class="flex-1">
-              <UInput
-                type="time"
-                :model-value="time.end"
-                class="w-full"
-                @update:model-value="(v) => setTime(index, 'end', v)"
-              />
-            </UFormField>
-            <div class="w-8 flex items-center">
-              <template v-if="time.start || time.end">
-                <UButton
-                  icon="i-lucide-trash-2"
-                  color="error"
-                  variant="ghost"
-                  aria-label="Eintrag löschen"
-                  class="self-end"
-                  @click="removeTime(index)"
-                />
-              </template>
-            </div>
-          </div>
+          <TimeEntryRow
+            :start="time.start"
+            :end="time.end"
+            @update:start="updateStart(index, $event)"
+            @update:end="updateEnd(index, $event)"
+            @remove="removeTime(index)"
+          />
         </template>
       </div>
-      <UButton label="Speichern" block class="my-8" @click="handleSave()" />
+      <div class="flex gap-2 my-8 ">
+          <UButton label="Speichern" class="grow" block   @click="handleSave()" />
+          <UButton label="Vorlagen"  variant="outline"  class=""/>
+      </div>
     </div>
   </UMain>
 </template>

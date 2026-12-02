@@ -48,6 +48,11 @@ async function save() {
   if (!saved) return;
   selectedRange.value = null;
 }
+const typePlaceHolder = computed(() => {
+  if (!selectedRange.value) return "Datum auswählen"
+  if (mixed.value) return "Gemischt"
+    else return "Arbeiten"
+})
 </script>
 
 <template>
@@ -78,7 +83,7 @@ async function save() {
             <USelect
               :model-value="selectedType ?? undefined"
               class="w-full"
-              :placeholder="mixed ? 'Gemischt' : 'Arbeiten'"
+              :placeholder="typePlaceHolder"
               :items="typeOptions"
               :disabled="!range"
               @update:model-value="
@@ -87,17 +92,20 @@ async function save() {
               "
             />
           </UFormField>
-          <UButton
-            aria-label="Abwesenheiten löschen"
-            icon="i-lucide-trash"
-            square
-            color="error"
-            :disabled="!selectedTypes.size"
-            @click="
-              selectedType = null;
-              mixed = false;
-            "
-          />
+          <div class="w-8">
+              <UButton
+              v-if="selectedType"
+                aria-label="Abwesenheiten löschen"
+                icon="i-lucide-trash"
+                square
+                color="error"
+                :disabled="!selectedTypes.size"
+                @click="
+                  selectedType = null;
+                  mixed = false;
+                "
+              />
+          </div>
         </div>
       </div>
       <UButton

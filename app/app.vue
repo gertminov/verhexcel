@@ -9,19 +9,22 @@ const navItems = computed<NavigationMenuItem[]>(() =>
         { label: "Zeiten", icon: "i-lucide-clock", to: "/times" },
         { label: "Abwesenheit", icon: "i-lucide-calendar-off", to: "/absence" },
         { label: "Export", icon: "i-lucide-file-spreadsheet", to: "/export" },
+        { label: "Einstellungen", icon: "i-lucide-settings", to: "/settings" },
       ]
     : [],
 );
 </script>
 <template>
   <UApp :locale="de">
-    <UHeader :toggle="false">
+    <UHeader :toggle="false" class="hidden lg:visible">
       <template #title>
         <img src="/favicon.svg" alt="" class="size-6" >
         Verhexcel
       </template>
       <UNavigationMenu :items="navItems" />
-      <template #right>{{ user?.name }}</template>
+      <template #right>
+      <UserProfile :name="user?.name"/>
+      </template>
     </UHeader>
     <div :class="{ 'max-lg:pb-16 max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-4rem)]': navItems.length }">
       <NuxtPage />
