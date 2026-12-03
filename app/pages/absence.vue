@@ -23,16 +23,22 @@ const range = computed(() => {
   if (!start) return null;
   return { start: toCalendarDate(start), end: toCalendarDate(end ?? start) };
 });
-const selectedType = ref<SaveAbsencesBody["type"]>(null);
+const selectedType = shallowRef<SaveAbsencesBody["type"]>(null);
+const typePicked = shallowRef(false);
 
-const mixed = ref(false);
 const selectedTypes = computed(() => {
   return new Set(range.value ? getAbsencesBetween(range.value) : []);
 });
+const mixed = computed(() => selectedTypes.value.size > 1 && !typePicked.value);
 watch(selectedTypes, (types) => {
-  mixed.value = types.size > 1;
+  typePicked.value = false;
   selectedType.value = types.size == 1 ? [...types][0]! : null;
 });
+
+function setType(type: SaveAbsencesBody["type"]) {
+  selectedType.value = type;
+  typePicked.value = true;
+}
 
 const dateFormat = new Intl.DateTimeFormat("de-DE", { dateStyle: "medium" });
 const selectedRangeLabel = computed(() => {
@@ -86,25 +92,20 @@ const typePlaceHolder = computed(() => {
               :placeholder="typePlaceHolder"
               :items="typeOptions"
               :disabled="!range"
-              @update:model-value="
-                selectedType = $event;
-                mixed = false;
-              "
+              @update:model-value="setType"
             />
           </UFormField>
           <div class="w-8">
+            <template v-if="selectedType">
               <UButton
-              v-if="selectedType"
                 aria-label="Abwesenheiten löschen"
                 icon="i-lucide-trash"
                 square
                 color="error"
                 :disabled="!selectedTypes.size"
-                @click="
-                  selectedType = null;
-                  mixed = false;
-                "
+                @click="setType(null)"
               />
+            </template>
           </div>
         </div>
       </div>
