@@ -1,12 +1,8 @@
 <script lang="ts" setup>
-defineProps<{
-  start: string;
-  end: string;
-}>();
+const start = defineModel<string>("start", { required: true });
+const end = defineModel<string>("end", { required: true });
 
 const emit = defineEmits<{
-  "update:start": [value: string];
-  "update:end": [value: string];
   remove: [];
 }>();
 </script>
@@ -16,17 +12,15 @@ const emit = defineEmits<{
     <UFormField label="Start" class="flex-1">
       <UInput
         type="time"
-        :model-value="start"
+        v-model="start"
         class="w-full"
-        @update:model-value="(v) => emit('update:start', v)"
       />
     </UFormField>
     <UFormField label="Ende" class="flex-1">
       <UInput
         type="time"
-        :model-value="end"
+        v-model="end"
         class="w-full"
-        @update:model-value="(v) => emit('update:end', v)"
       />
     </UFormField>
     <div class="w-8 flex items-center">

@@ -132,7 +132,7 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
     removeTime,
     replaceTimes,
     selectDay,
-    selectedDate,
+    selectedDate: computed(() => selectedDate.value),
   };
 }
 
