@@ -1,6 +1,6 @@
 # Absence page: derived state and template cleanup
 
-Status: needs-triage
+Status: resolved
 
 ## Goal
 

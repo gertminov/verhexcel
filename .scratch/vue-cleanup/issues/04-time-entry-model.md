@@ -1,6 +1,6 @@
 # TimeEntryRow v-model and useTimes contract
 
-Status: needs-triage
+Status: resolved
 
 ## Goal
 

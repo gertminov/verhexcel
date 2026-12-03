@@ -91,7 +91,7 @@ function makeDayLabel(day: DateValue) {
       </div>
       <div class="mt-4 gap-2 flex">
           <template v-if="selectedTemplate">
-            <UButton variant="soft" class="shrink-0 grow" @click="replaceTimes(selectedTemplate.times)">Vorlage '{{formatTimeRange(selectedTemplate.times)}}' nutzen?</UButton>
+            <UButton variant="soft" class="shrink-0 grow" @click="replaceTimes(selectedTemplate.times)">Vorlage '{{formatTimeRange(selectedTemplate.times)}}' nutzen</UButton>
           </template>
 
           <TimeTemplatesModal :templates="timeTemplates" @apply="replaceTimes" />

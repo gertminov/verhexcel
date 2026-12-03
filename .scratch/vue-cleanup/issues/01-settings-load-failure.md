@@ -1,6 +1,6 @@
 # Settings: failed template load must not wipe templates
 
-Status: needs-triage
+Status: resolved
 
 ## Goal
 

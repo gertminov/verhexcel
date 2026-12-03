@@ -1,6 +1,6 @@
 # Small Vue cleanups
 
-Status: needs-triage
+Status: resolved
 
 ## Changes
 

@@ -1,6 +1,6 @@
 # Login/register: local error state
 
-Status: needs-triage
+Status: resolved
 
 ## Goal
 

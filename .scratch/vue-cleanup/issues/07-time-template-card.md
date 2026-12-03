@@ -1,6 +1,6 @@
 # Extract TimeTemplateCard from settings page
 
-Status: needs-triage
+Status: resolved
 
 ## Goal
 
