@@ -1,14 +1,18 @@
 <script lang="ts" setup>
+import { templateTitle } from "~~/utils/time.ts";
 import { type TimeTemplate, type Weekday, weekdays } from "#shared/types/time-template.ts";
 
 type Time = TimeTemplate["times"][number];
 
 const times = defineModel<TimeTemplate["times"]>("times", { required: true });
 
-defineProps<{
-  title: string;
+const props = defineProps<{
   days: Weekday[];
 }>();
+
+const title = computed(
+  () => templateTitle({ days: props.days, times: times.value }) || "Vorlage",
+);
 
 const emit = defineEmits<{
   "toggle-day": [day: Weekday];

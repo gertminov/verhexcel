@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import { extractErrorMessage } from "~~/utils/error.ts";
-import { templateTitle } from "~~/utils/time.ts";
 import {
   type SaveTimeTemplatesBody,
   type TimeTemplate,
@@ -81,7 +80,6 @@ function toggleDay(template: Template, day: Weekday) {
             <TimeTemplateCard
               v-model:times="template.times"
               :days="template.days"
-              :title="templateTitle(template) || `Vorlage ${idx + 1}`"
               @toggle-day="toggleDay(template, $event)"
               @remove="templates.splice(idx, 1)"
             />
