@@ -23,7 +23,7 @@ function createTemplate(
   return { key: nextKey++, days, times };
 }
 
-const { data } = await useFetch("/api/time-templates");
+const { data, error } = await useFetch("/api/time-templates");
 const templates = ref<Template[]>(
   data.value?.length ? data.value.map(createTemplate) : [],
 );
@@ -84,6 +84,15 @@ function templateTitle(template: Template) {
   <UMain class="flex flex-col">
     <div class="flex flex-1 flex-col w-full max-w-xl mx-auto px-4 md:px-8 py-4">
       <h2 class="pb-4 text-2xl font-semibold">Vorlagen</h2>
+      <template v-if="error">
+        <UAlert
+          color="error"
+          icon="i-lucide-circle-alert"
+          title="Vorlagen konnten nicht geladen werden"
+          :description="extractErrorMessage(error)"
+        />
+      </template>
+      <template v-else>
         <div class="flex flex-1 flex-col gap-4">
           <template v-for="(template, idx) in templates" :key="template.key">
             <UCard class="relative">
@@ -158,6 +167,7 @@ function templateTitle(template: Template) {
               />
           </div>
         </div>
+      </template>
     </div>
   </UMain>
 </template>
