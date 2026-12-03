@@ -3,7 +3,7 @@ import type { AuthFormField, FormSubmitEvent } from "@nuxt/ui";
 import { extractErrorMessage } from "~~/utils/error.ts";
 
 const { fetch } = useUserSession();
-const error = useState(() => "");
+const error = shallowRef("");
 
 const fields: AuthFormField[] = [
   { name: "email", type: "email", label: "E-Mail", required: true },
