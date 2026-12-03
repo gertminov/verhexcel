@@ -84,9 +84,12 @@ function handleSave() {
           />
         </template>
       </div>
+      <div class="mt-4">
+
+          <UButton label="Vorlagen"  variant="outline"  class=""/>
+      </div>
       <div class="flex gap-2 my-8 ">
           <UButton label="Speichern" class="grow" block   @click="handleSave()" />
-          <UButton label="Vorlagen"  variant="outline"  class=""/>
       </div>
     </div>
   </UMain>

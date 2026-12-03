@@ -1,59 +1,103 @@
 <script lang="ts" setup>
+import { weekdays, Weekday } from "~~/server/db/schema";
+import { extractErrorMessage } from "~~/utils/error.ts";
+import type {
+  SaveTimeTemplatesBody,
+  TimeTemplate,
+} from "#shared/types/time-template.ts";
 definePageMeta({
   middleware: ["auth"],
 });
-const weekdays = ["Mo", "Di", "Mi", "Do", "Fr"] as const;
-type Template = {
-  id: string;
-  times: { start: string; end: string }[];
-  days: (typeof weekdays)[number][];
-};
 
-function createTemplate(): Template {
-  return {
-    id: crypto.randomUUID(),
+type Template = Pick<TimeTemplate, "days" | "times"> & { key: string };
+
+function createTemplate(
+  { days, times }: Pick<TimeTemplate, "days" | "times"> = {
     days: [],
     times: [{ start: "", end: "" }],
-  };
+  },
+): Template {
+  return { key: crypto.randomUUID(), days, times };
 }
 
-const templates = ref<Template[]>([createTemplate(), createTemplate()]);
+const { data } = await useFetch("/api/time-templates");
+const templates = ref<Template[]>(
+  data.value?.length ? data.value.map(createTemplate) : [createTemplate()],
+);
 
-/** Toggles `day` on the template at `idx`. Enabling it removes `day` from all other templates. */
-function toggleDay(idx: number, day: (typeof weekdays)[number]) {
-  const template = templates.value[idx];
-  if (!template) return;
+const toast = useToast();
+const saving = ref(false);
+async function saveTemplates() {
+  const body: SaveTimeTemplatesBody = templates.value
+    .map((t) => ({
+      days: t.days,
+      times: t.times.filter((time) => time.start || time.end),
+    }))
+    .filter((t) => t.times.length > 0)
+  saving.value = true;
+  try {
+    await $fetch("/api/time-templates", { method: "PUT", body });
+    toast.add({ title: "Vorlagen gespeichert", color: "success" });
+  } catch (e) {
+    toast.add({
+      title: "Vorlagen konnten nicht gespeichert werden",
+      description: extractErrorMessage(e),
+      color: "error",
+    });
+  } finally {
+    saving.value = false;
+  }
+}
 
-  if (template.days.includes(day)) {
-    template.days = template.days.filter((d) => d !== day);
-    return;
+function toggleDay(template: Template, day: Weekday) {
+  const wasAssigned = template.days.includes(day);
+  //Clear all  templates of this day
+  for (const t of templates.value) {
+    t.days = t.days.filter((d) => d !== day);
   }
-  for (const other of templates.value) {
-    other.days = other.days.filter((d) => d !== day);
+  if (!wasAssigned) {
+    template.days.push(day);
   }
-  template.days.push(day);
+}
+/** "Mo-Mi, Fr 08:30-12:30": days in week order, runs of 3+ collapsed; earliest start to latest end. */
+function templateTitle(template: Template) {
+  const runs: Weekday[][] = [];
+  weekdays.forEach((day, i) => {
+    if (!template.days.includes(day)) return;
+    if (i > 0 && template.days.includes(weekdays[i - 1]!)) runs.at(-1)!.push(day);
+    else runs.push([day]);
+  });
+  const days = runs
+    .map((r) => (r.length >= 3 ? `${r[0]}-${r.at(-1)}` : r.join(", ")))
+    .join(", ");
+
+  const starts = template.times.map((t) => t.start).filter(Boolean).sort();
+  const ends = template.times.map((t) => t.end).filter(Boolean).sort();
+  const times = starts.length && ends.length ? `${starts[0]}-${ends.at(-1)}` : "";
+
+  return [days, times].filter(Boolean).join(" ");
 }
 </script>
 
 <template>
-  <UMain>
-    <div class="max-w-xl mx-auto px-4 md:px-8 py-4">
-      <h2 class="pb-4 text-2xl font-semibold">Einstellungen</h2>
-      <div class="">
-        <h3 class="font-bold">Zeiten Vorlagen</h3>
-        <div class="flex flex-col gap-4">
-          <template v-for="(template, idx) in templates" :key="template.id">
+  <UMain class="flex flex-col">
+    <div class="flex flex-1 flex-col w-full max-w-xl mx-auto px-4 md:px-8 py-4">
+      <h2 class="pb-4 text-2xl font-semibold">Vorlagen</h2>
+        <div class="flex flex-1 flex-col gap-4">
+          <template v-for="(template, idx) in templates" :key="template.key">
             <UCard class="relative">
-                <div class="absolute top-0 right-0 p-2">
+                <template #header>
+                <div class="flex justify-between">
+                    <div class="font-bold">{{ templateTitle(template) || `Vorlage ${idx + 1}` }}</div>
                     <UButton
-                      icon="i-lucide-x"
+                      icon="i-lucide-trash"
                       variant="ghost"
                       color="neutral"
                       aria-label="Vorlage löschen"
                       @click="templates.splice(idx, 1)"
                     />
                 </div>
-                <div class="h-2"></div>
+                </template>
               <template
                 v-for="(time, timeIdx) in template.times"
                 :key="timeIdx"
@@ -72,7 +116,7 @@ function toggleDay(idx: number, day: (typeof weekdays)[number]) {
                 block
                 aria-label="Zeit hinzufügen"
                 @click="template.times.push({ start: '', end: '' })"
-              />
+                >Zeit hinzufügen</UButton>
 
               <div class="pt-4">
                 <h3>Für Tage:</h3>
@@ -83,9 +127,10 @@ function toggleDay(idx: number, day: (typeof weekdays)[number]) {
                         template.days.includes(day) ? 'solid' : 'outline'
                       "
                       color="neutral"
-                      class="rounded-full size-10 padding-4 text-center"
+                      class="rounded-full size-10 padding-2 text-center"
+                      size="sm"
                       block
-                      @click="toggleDay(idx, day)"
+                      @click="toggleDay(template, day)"
                       >{{ day }}</UButton
                     >
                   </template>
@@ -96,11 +141,22 @@ function toggleDay(idx: number, day: (typeof weekdays)[number]) {
           <UButton
             icon="i-lucide-plus"
             label="Vorlage hinzufügen"
+            variant="outline"
             block
             @click="templates.push(createTemplate())"
           />
+          <div class="mt-auto pt-4 fixed left-0 right-0 px-4 max-w-xl mx-auto bottom-[calc(var(--bottom-nav-h)+0.5rem)] lg:bottom-4 z-10">
+              <UButton
+              class=""
+                icon="i-lucide-save"
+                label="Speichern"
+                color="primary"
+                block
+                :loading="saving"
+                @click="saveTemplates"
+              />
+          </div>
         </div>
-      </div>
     </div>
   </UMain>
 </template>

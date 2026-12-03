@@ -9,7 +9,7 @@ const navItems = computed<NavigationMenuItem[]>(() =>
         { label: "Zeiten", icon: "i-lucide-clock", to: "/times" },
         { label: "Abwesenheit", icon: "i-lucide-calendar-off", to: "/absence" },
         { label: "Export", icon: "i-lucide-file-spreadsheet", to: "/export" },
-        { label: "Einstellungen", icon: "i-lucide-settings", to: "/settings" },
+        { label: "Vorlagen", icon: "i-lucide-stamp", to: "/settings" },
       ]
     : [],
 );
@@ -26,7 +26,7 @@ const navItems = computed<NavigationMenuItem[]>(() =>
       <UserProfile :name="user?.name"/>
       </template>
     </UHeader>
-    <div :class="{ 'max-lg:pb-16 max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-4rem)]': navItems.length }">
+    <div :class="{ 'max-lg:pb-(--bottom-nav-h) max-lg:[&>main]:min-h-[calc(100vh-var(--ui-header-height)-var(--bottom-nav-h))]': navItems.length }">
       <NuxtPage />
     </div>
     <template v-if="navItems.length">

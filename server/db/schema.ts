@@ -32,3 +32,15 @@ export const absences = sqliteTable(
   },
   (t) => [unique().on(t.userId, t.date)],
 );
+
+export const weekdays = ["Mo", "Di", "Mi", "Do", "Fr"] as const;
+export type Weekday = typeof weekdays[number]
+
+export const timeTemplates = sqliteTable("time_templates", {
+  id: int().primaryKey({ autoIncrement: true }),
+  userId: int("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  days: text({ mode: "json" }).$type<Weekday[]>().notNull(),
+  times: text({ mode: "json" }).$type<{ start: string; end: string }[]>().notNull(),
+});

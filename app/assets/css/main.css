@@ -36,3 +36,7 @@
   --ui-text-inverted: var(--ui-color-neutral-900);
   --ui-primary: var(--ui-color-primary-400);
 }
+
+:root {
+  --bottom-nav-h: calc(4rem + env(safe-area-inset-bottom));
+}
