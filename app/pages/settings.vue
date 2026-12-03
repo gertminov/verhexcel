@@ -29,7 +29,7 @@ const templates = ref<Template[]>(
 );
 
 const toast = useToast();
-const saving = ref(false);
+const saving = shallowRef(false);
 async function saveTemplates() {
   const body: SaveTimeTemplatesBody = templates.value
     .map((t) => ({

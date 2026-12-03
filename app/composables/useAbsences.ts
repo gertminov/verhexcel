@@ -25,7 +25,7 @@ export function useAbsences(viewMonth: Ref<CalendarDate>) {
       .map((a) => a.type);
 
   const toast = useToast();
-  // returns false if saving failed
+  /** @returns false if saving failed */
   async function saveAbsences(
     { start, end }: CalendarRange,
     type: SaveAbsencesBody["type"],
