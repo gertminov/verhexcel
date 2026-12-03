@@ -1,5 +1,8 @@
-import { weekdays, type timeTemplates } from "~~/server/db/schema";
+import type { timeTemplates } from "~~/server/db/schema";
 import { z } from "zod";
+
+export const weekdays = ["Mo", "Di", "Mi", "Do", "Fr"] as const;
+export type Weekday = (typeof weekdays)[number];
 
 export type TimeTemplate = typeof timeTemplates.$inferSelect;
 

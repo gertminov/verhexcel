@@ -1,28 +1,31 @@
 <script lang="ts" setup>
-import { weekdays, Weekday } from "~~/server/db/schema";
 import { extractErrorMessage } from "~~/utils/error.ts";
-import type {
-  SaveTimeTemplatesBody,
-  TimeTemplate,
+import { formatTimeRange } from "~~/utils/time.ts";
+import {
+  type SaveTimeTemplatesBody,
+  type TimeTemplate,
+  type Weekday,
+  weekdays,
 } from "#shared/types/time-template.ts";
 definePageMeta({
   middleware: ["auth"],
 });
 
-type Template = Pick<TimeTemplate, "days" | "times"> & { key: string };
+type Template = Pick<TimeTemplate, "days" | "times"> & { key: number };
 
+let nextKey = 0;
 function createTemplate(
   { days, times }: Pick<TimeTemplate, "days" | "times"> = {
     days: [],
     times: [{ start: "", end: "" }],
   },
 ): Template {
-  return { key: crypto.randomUUID(), days, times };
+  return { key: nextKey++, days, times };
 }
 
 const { data } = await useFetch("/api/time-templates");
 const templates = ref<Template[]>(
-  data.value?.length ? data.value.map(createTemplate) : [createTemplate()],
+  data.value?.length ? data.value.map(createTemplate) : [],
 );
 
 const toast = useToast();
@@ -71,9 +74,7 @@ function templateTitle(template: Template) {
     .map((r) => (r.length >= 3 ? `${r[0]}-${r.at(-1)}` : r.join(", ")))
     .join(", ");
 
-  const starts = template.times.map((t) => t.start).filter(Boolean).sort();
-  const ends = template.times.map((t) => t.end).filter(Boolean).sort();
-  const times = starts.length && ends.length ? `${starts[0]}-${ends.at(-1)}` : "";
+  const times = formatTimeRange(template.times);
 
   return [days, times].filter(Boolean).join(" ");
 }

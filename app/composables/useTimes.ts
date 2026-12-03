@@ -73,6 +73,11 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
     draftTimes.value.splice(idx, 1);
   }
 
+  function replaceTimes(times: Pick<SimpleTimeEntry, "start" | "end">[]) {
+    const date = selectedDate.value.toString();
+    draftTimes.value = times.map(({ start, end }) => ({ start, end, date }));
+  }
+
   function getWorkingHoursForDate(date: DateValue) {
     const hours = getTimesForDate(toCalendarDate(date))
       .map((t) => parseHours(t.start, t.end))
@@ -125,6 +130,7 @@ export function useTimes(viewMonth: Ref<CalendarDate>) {
     getWorkingHoursForDate,
     setTime,
     removeTime,
+    replaceTimes,
     selectDay,
     selectedDate,
   };

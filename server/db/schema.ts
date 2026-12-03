@@ -1,4 +1,6 @@
 import { int, sqliteTable, text, unique } from "drizzle-orm/sqlite-core";
+import { absenceTypes } from "../../shared/types/absence.ts";
+import type { Weekday } from "../../shared/types/time-template.ts";
 
 export const users = sqliteTable("users", {
   id: int().primaryKey({ autoIncrement: true }),
@@ -17,9 +19,6 @@ export const times = sqliteTable("times", {
   date: text().notNull(),
 });
 
-// Codes match the "Code" column of the Stundenzettel template.
-export const absenceTypes = ["U", "UH", "K", "KR", "G"] as const;
-
 export const absences = sqliteTable(
   "absences",
   {
@@ -32,9 +31,6 @@ export const absences = sqliteTable(
   },
   (t) => [unique().on(t.userId, t.date)],
 );
-
-export const weekdays = ["Mo", "Di", "Mi", "Do", "Fr"] as const;
-export type Weekday = typeof weekdays[number]
 
 export const timeTemplates = sqliteTable("time_templates", {
   id: int().primaryKey({ autoIncrement: true }),

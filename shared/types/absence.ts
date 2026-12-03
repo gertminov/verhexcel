@@ -1,5 +1,8 @@
-import { absenceTypes, type absences } from "~~/server/db/schema";
+import type { absences } from "~~/server/db/schema";
 import { z } from "zod";
+
+// Codes match the "Code" column of the Stundenzettel template.
+export const absenceTypes = ["U", "UH", "K", "KR", "G"] as const;
 
 export type Absence = typeof absences.$inferSelect;
 

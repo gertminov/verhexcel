@@ -28,6 +28,12 @@ export function calcBreaks(entries: SimpleTimeEntry[]) {
   return result;
 }
 
+export function formatTimeRange(times: { start: string; end: string }[]) {
+  const starts = times.map((t) => t.start).filter(Boolean).sort();
+  const ends = times.map((t) => t.end).filter(Boolean).sort();
+  return starts.length && ends.length ? `${starts[0]}-${ends.at(-1)}` : "";
+}
+
 export type SimpleTimeEntry = { start: string; end: string; date: string };
 
 // Mon-Fri dates between from and to (inclusive), as YYYY-MM-DD

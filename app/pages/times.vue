@@ -1,12 +1,16 @@
 <script lang="ts" setup>
 import {
   type CalendarDate,
+  type DateValue,
+  getDayOfWeek,
   getLocalTimeZone,
   today,
 } from "@internationalized/date";
+import { formatTimeRange } from "~~/utils/time";
 import { getNextWorkingDay } from "~~/utils/date.ts";
 import { useTimes } from "~/composables/useTimes.ts";
 import { useAbsences } from "~/composables/useAbsences.ts";
+import { weekdays } from "#shared/types/time-template.ts";
 
 definePageMeta({
   middleware: ["auth"],
@@ -22,13 +26,20 @@ const {
   breakTime,
   setTime,
   removeTime,
+  replaceTimes,
   selectDay,
   getWorkingHoursForDate,
 } = useTimes(viewMonth);
 
 const { isAbsent, getAbsence } = useAbsences(viewMonth);
 
-const updateStart = (index: number, value: string) =>
+const { data: timeTemplates } = await useFetch("/api/time-templates");
+const selectedTemplate = computed(() => {
+  const weekday = weekdays[getDayOfWeek(selectedDate.value, "de-DE")];
+  return weekday && timeTemplates.value?.find((t) => t.days.includes(weekday));
+});
+
+const updateStart =(index: number, value: string) =>
   setTime(index, "start", value);
 const updateEnd = (index: number, value: string) =>
   setTime(index, "end", value);
@@ -38,6 +49,12 @@ function handleSave() {
   while (isAbsent(next)) next = getNextWorkingDay(next);
   selectDay(next);
   viewMonth.value = next;
+}
+
+function makeDayLabel(day: DateValue) {
+ const absence = getAbsence(day)  ?? ""
+ const workingHours = getWorkingHoursForDate(day) ?? ""
+ return `${absence} ${workingHours}`
 }
 </script>
 
@@ -56,11 +73,7 @@ function handleSave() {
         <template #day="{ day }">
           {{ day.day }}
           <span class="text-dimmed text-xs leading-none">
-            {{
-              [getAbsence(day), getWorkingHoursForDate(day)]
-                .filter(Boolean)
-                .join(" ")
-            }}
+            {{makeDayLabel(day)}}
           </span>
         </template>
       </UCalendar>
@@ -84,9 +97,12 @@ function handleSave() {
           />
         </template>
       </div>
-      <div class="mt-4">
+      <div class="mt-4 gap-2 flex">
+          <template v-if="selectedTemplate">
+            <UButton variant="soft" class="shrink-0 grow" @click="replaceTimes(selectedTemplate.times)">Vorlage '{{formatTimeRange(selectedTemplate.times)}}' nutzen?</UButton>
+          </template>
 
-          <UButton label="Vorlagen"  variant="outline"  class=""/>
+          <TimeTemplatesModal :templates="timeTemplates" @apply="replaceTimes" />
       </div>
       <div class="flex gap-2 my-8 ">
           <UButton label="Speichern" class="grow" block   @click="handleSave()" />

@@ -15,8 +15,8 @@ const navItems = computed<NavigationMenuItem[]>(() =>
 );
 </script>
 <template>
-  <UApp :locale="de">
-    <UHeader :toggle="false" class="hidden lg:visible">
+  <UApp :locale="de" :toaster="{position: 'top-right'}">
+    <UHeader :toggle="false" class="hidden lg:flex">
       <template #title>
         <img src="/favicon.svg" alt="" class="size-6" >
         Verhexcel

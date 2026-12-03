@@ -6,7 +6,8 @@ import { readFileSync } from "node:fs";
 import { and, eq, inArray } from "drizzle-orm";
 import { strFromU8, unzipSync } from "fflate";
 import { db } from "../utils/db.ts";
-import { absences, absenceTypes, times, users } from "./schema.ts";
+import { absenceTypes } from "../../shared/types/absence.ts";
+import { absences, times, users } from "./schema.ts";
 
 const [file, id] = process.argv.slice(2);
 const userId = Number(id);
