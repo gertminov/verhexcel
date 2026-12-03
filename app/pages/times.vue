@@ -8,8 +8,6 @@ import {
 } from "@internationalized/date";
 import { formatTimeRange } from "~~/utils/time";
 import { getNextWorkingDay } from "~~/utils/date.ts";
-import { useTimes } from "~/composables/useTimes.ts";
-import { useAbsences } from "~/composables/useAbsences.ts";
 import { weekdays } from "#shared/types/time-template.ts";
 
 definePageMeta({
@@ -39,11 +37,6 @@ const selectedTemplate = computed(() => {
   return weekday && timeTemplates.value?.find((t) => t.days.includes(weekday));
 });
 
-const updateStart =(index: number, value: string) =>
-  setTime(index, "start", value);
-const updateEnd = (index: number, value: string) =>
-  setTime(index, "end", value);
-
 function handleSave() {
   let next = getNextWorkingDay(selectedDate.value);
   while (isAbsent(next)) next = getNextWorkingDay(next);
@@ -61,7 +54,6 @@ function makeDayLabel(day: DateValue) {
 <template>
   <UMain class="px-4 md:px-8 py-4 flex flex-col">
     <div class="flex flex-col items-center">
-      <!-- <h2 class="text-2xl font-semibold">Zeiten</h2> -->
       <UCalendar
         v-model:placeholder="viewMonth"
         :model-value="selectedDate"
@@ -91,8 +83,8 @@ function makeDayLabel(day: DateValue) {
           <TimeEntryRow
             :start="time.start"
             :end="time.end"
-            @update:start="updateStart(index, $event)"
-            @update:end="updateEnd(index, $event)"
+            @update:start="setTime(index, 'start', $event)"
+            @update:end="setTime(index, 'end', $event)"
             @remove="removeTime(index)"
           />
         </template>
