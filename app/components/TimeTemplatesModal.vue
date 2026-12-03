@@ -10,7 +10,7 @@ const emit = defineEmits<{
   apply: [times: TimeTemplate["times"]];
 }>();
 
-const open = ref(false);
+const open = shallowRef(false);
 
 function applyTemplate(times: TimeTemplate["times"]) {
   emit("apply", times);
