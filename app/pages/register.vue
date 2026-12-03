@@ -4,7 +4,7 @@ import { extractErrorMessage } from "~~/utils/error.ts";
 
 const { fetch } = useUserSession();
 const route = useRoute();
-const error = ref("");
+const error = shallowRef("");
 
 const fields: AuthFormField[] = [
   { name: "name", type: "text", label: "Name", required: true },
