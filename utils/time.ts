@@ -2,7 +2,7 @@ import { getDayOfWeek, parseDate } from "@internationalized/date";
 import {
   type Weekday,
   weekdays as weekdayNames,
-} from "../shared/types/time-template.ts";
+} from "#shared/types/time-template.ts";
 
 //09:30 -> 9.5
 
